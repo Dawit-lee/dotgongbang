@@ -1,0 +1,59 @@
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+# 도트공방 — 작업 규칙
+
+글로 적은 게임을 픽셀아트 게임으로 만들고, 스스로 검사해 고치는 AI 에이전트 웹 서비스.
+기획은 `docs/기획서.md`, 이어받을 일은 `docs/agents/handoff.md`를 먼저 읽는다.
+답·보고·문서는 한국어로 쓴다.
+
+## 핵심 원칙
+
+- 에이전트는 코드가 아니라 데이터(격자 코드 그림, 게임 스펙 JSON)를 만든다. 생성된 JS를 실행하지 않는다.
+- 엔진과 검사기는 결정적으로 만든다. 난수는 `rand`를 주입받는다.
+- 테스트에서는 LLM을 부르지 않는다. 고정 응답(fixture)을 쓴다.
+- 픽셀아트 규칙은 `docs/기획서.md` 3-2절이 기준이다. 규칙을 바꾸면 검사기와 테스트를 같이 바꾼다.
+
+## 명령
+
+| 명령 | 하는 일 |
+|---|---|
+| `pnpm dev` | 개발 서버 (http://localhost:3000) |
+| `pnpm check` | lint + 타입 검사 + 단위 테스트. 커밋 전에 반드시 통과 |
+| `pnpm test:e2e` | Playwright E2E (개발 서버를 스스로 띄운다) |
+| `pnpm build` | 프로덕션 빌드 |
+
+## 완료 기준
+
+- 새 로직은 테스트를 먼저 쓴다(TDD). 검사기는 통과 예시와 불합격 예시를 둘 다 둔다.
+- `pnpm check`가 통과한다. 화면을 바꿨으면 `pnpm test:e2e`도 통과한다.
+- 콘솔 에러가 하나라도 있으면 실패로 본다.
+- 보고는 "확인한 것"과 "못 한 것"을 나눠 쓴다.
+- 테스트 실패에서 배운 것은 `docs/개선기록/`에 "실패 → 원인 → 수정 → 통과"로 남긴다.
+
+## 배운 점
+
+실수에서 배운 점을 한 줄씩 쌓는다. 쌓이면 합치고 중복을 지운다.
+
+## Agent skills
+
+매트 포콕 스킬(mattpocock-skills) 흐름을 따른다.
+
+### Issue tracker
+
+티켓과 스펙은 `.scratch/<기능>/` 아래 로컬 마크다운 파일로 관리한다. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+기본 다섯 가지 역할 이름을 그대로 쓴다 (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+single-context: 루트의 `GLOSSARY.md`와 `docs/adr/`. See `docs/agents/domain.md`.
