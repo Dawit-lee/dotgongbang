@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { allow, getShare, saveShare } from "./store.ts";
+import { allow, getShare, pruneRateHits, saveShare } from "./store.ts";
 import { TEST_DATABASE_URL, testDb } from "./testDb.ts";
 
 describe.skipIf(!TEST_DATABASE_URL)("저장소 (실제 Postgres)", () => {
@@ -44,6 +44,14 @@ describe.skipIf(!TEST_DATABASE_URL)("저장소 (실제 Postgres)", () => {
       for (let i = 0; i < 3; i++) await allow(t.sql, "ip:3", 3, 10 * min, now);
       expect(await allow(t.sql, "ip:3", 3, 10 * min, new Date(now.getTime() + 10 * min - 1))).toBe(false);
       expect(await allow(t.sql, "ip:3", 3, 10 * min, new Date(now.getTime() + 10 * min))).toBe(true);
+    });
+
+    it("오래된 기록 정리: 기준 시각 이전 기록만 지운다 (#9)", async () => {
+      await allow(t.sql, "old:1", 3, 10 * min, new Date(now.getTime() - 2 * 86_400_000));
+      await allow(t.sql, "old:2", 3, 10 * min, now);
+      await pruneRateHits(t.sql, new Date(now.getTime() - 86_400_000));
+      const keys = (await t.sql<{ key: string }[]>`SELECT key FROM rate_hits WHERE key LIKE 'old:%'`).map((r) => r.key);
+      expect(keys).toEqual(["old:2"]);
     });
 
     it("동시에 몰려도 한도를 넘지 않는다 (인스턴스 여럿이 같은 DB를 쓰는 상황)", async () => {

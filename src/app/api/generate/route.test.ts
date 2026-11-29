@@ -18,6 +18,13 @@ describe("POST /api/generate 입력 검사", () => {
   });
 });
 
+describe("POST /api/generate 본문 크기", () => {
+  it("10,000바이트를 넘는 본문은 읽기 전에 413 (#9)", async () => {
+    const res = await POST(new Request("http://localhost/api/generate", { method: "POST", body: JSON.stringify({ prompt: "가".repeat(4000) }) }));
+    expect(res.status).toBe(413);
+  });
+});
+
 describe("POST /api/generate 키 확인", () => {
   afterEach(() => vi.unstubAllEnvs());
 

@@ -71,6 +71,7 @@ AI가 만든 픽셀아트 이미지를 규칙으로 진단하고 게임에 맞�
 - AI 그림은 칸 크기가 12·13px처럼 흔들린다. 고정 간격 대신 경계를 따라 자른다 (`docs/개선기록/004`).
 - 동시성 코드는 테스트를 쓴 뒤 일부러 고장 내서 잡히는지 본다. 요청 제한에서 잠금을 빼면 한도 5에 12개가 통과했다 (`docs/개선기록/005`).
 - 컴포넌트 테스트(`*.test.tsx`)는 첫 줄에 `// @vitest-environment jsdom`, `./test-setup.ts`를 import한다. 캔버스 컴포넌트는 vi.mock으로 바꾸고 E2E에서 본다. `use(promise)`를 쓰는 컴포넌트는 `await act(async () => render(...))`로 그린다 (`docs/개선기록/006`).
+- 간헐 실패는 넘기지 말고 그 자리에서 어느 테스트인지 찾는다. 무거운 플레이 검사가 커버리지 계측에서 5초를 넘었다 (`docs/개선기록/007`).
 - 검사기 기준 숫자는 `src/pixel/checkArt.ts`의 `RULES`, `checkAnimation.ts`의 `ANIMATION_RULES`에 있다. 바꾸면 기획서 3-2절도 같이 고친다.
 
 ## Agent skills

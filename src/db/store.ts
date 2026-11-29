@@ -27,8 +27,15 @@ export async function allow(sql: Sql, key: string, limit: number, windowMs: numb
     const [{ n }] = await tx<{ n: number }[]>`SELECT count(*)::int AS n FROM rate_hits WHERE key = ${key} AND at > ${since}`;
     if (n >= limit) return false;
     await tx`INSERT INTO rate_hits (key, at) VALUES (${key}, ${now})`;
-    // shortcut: 옛 기록은 같은 키에 요청이 올 때만 지운다. 키가 아주 많아지면 주기 정리 작업을 둔다
     await tx`DELETE FROM rate_hits WHERE key = ${key} AND at <= ${since}`;
     return true;
+  }).then(async (ok) => {
+    // 다시 오지 않는 키의 기록은 100번에 1번꼴로 하루 지난 것을 몰아서 지운다
+    if (Math.random() < 0.01) await pruneRateHits(sql, new Date(now.getTime() - 86_400_000));
+    return ok;
   });
+}
+
+export async function pruneRateHits(sql: Sql, before: Date) {
+  await sql`DELETE FROM rate_hits WHERE at < ${before}`;
 }
