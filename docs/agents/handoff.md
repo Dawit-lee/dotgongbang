@@ -27,6 +27,8 @@
   - `package.json`에 `"type": "module"`, tsconfig에 `allowImportingTsExtensions` 추가(Node가 TS를 바로 실행하도록). `src/pixel` 안은 `.ts` 확장자로 import한다.
 - (11-29 완료) MiniMax 디자인 기획서: `docs/기획서/dotgongbang-plan.html` → `도트공방_기획서_초안.pdf`(11쪽). 디자인 원본 `~/Downloads/DESIGN-minimax (2).md`(크루런 기획서와 같은 파일, 레포에는 넣지 않음). 다시 만들기 `node docs/기획서/render.mjs [캡처 폴더]`. 내용은 `docs/기획서.md`와 맞춰 둠.
 - (11-29 완료) 애니메이션 검사 ②: `src/pixel/checkAnimation.ts`. 1번 프레임 기준으로 캔버스·발 기준선·가로 중심(평균 x)·몸 키 = 불합격, 새 색·반복 이음새 = 경고. 이음새는 "마지막→첫 차이 > 프레임 사이 최대 차이"로 판정. CLI는 파일 여러 개 + `--motion idle|run`. 테스트 22개.
+- (11-29 완료) 첫 화면: `src/app/page.tsx`(MiniMax 토큰, 소개·핵심 4카드·에이전트 흐름 7단계, 검사 ①②만 「작동 중」), `src/components/CheckPlayground.tsx`(격자 코드 입력 → 그림·검사 결과, 견본 4개), `SpriteCanvas.tsx`(정수 배·최근접). E2E 6개. 미리보기 `.claude/launch.json`의 `dev`.
+  - 정한 것: 아직 없는 기능은 화면에 「준비 중」으로 표시한다(된 것처럼 보이지 않게). 한국어 줄바꿈은 `word-break: keep-all`.
 - 다음: 러너 엔진(결정적 tick)과 게임 스펙 스키마.
 - 사용자가 Vercel 인증까지 함(11-29). Import → Deploy 뒤 주소를 받아 README에 넣는다.
 - LLM이 16×16 격자 코드를 얼마나 잘 그리는지 몇 장 시험. `ANTHROPIC_API_KEY`는 사용자가 `.env.local`에 넣는다.
@@ -35,4 +37,5 @@
 ### 커밋 안 한 파일
 - 검사기 작업은 커밋 `6d10887`로 push, CI 통과.
 - 기획서는 `f83f4f4`로 push.
-- 애니메이션 검사 ②와 문서 갱신도 커밋해 push함. 커밋 안 한 파일 없음.
+- 애니메이션 검사 ②는 `91c1efd`로 push.
+- 첫 화면도 커밋해 push함. 커밋 안 한 파일 없음.

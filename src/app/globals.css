@@ -1,26 +1,44 @@
 @import "tailwindcss";
 
+/* MiniMax DESIGN.md 토큰 (기획서와 같은 값) */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --ink: #0a0a0a;
+  --charcoal: #222222;
+  --slate: #45515e;
+  --steel: #5f5f5f;
+  --stone: #8e8e93;
+  --surface: #f7f8fa;
+  --surface-soft: #f2f3f5;
+  --hairline: #e5e7eb;
+  --coral: #ff5530;
+  --magenta: #ea5ec1;
+  --blue: #1456f0;
+  --purple: #a855f7;
+  --ok-bg: #e8ffea;
+  --ok: #1ba673;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-ink: var(--ink);
+  --color-charcoal: var(--charcoal);
+  --color-slate: var(--slate);
+  --color-steel: var(--steel);
+  --color-stone: var(--stone);
+  --color-surface: var(--surface);
+  --color-surface-soft: var(--surface-soft);
+  --color-hairline: var(--hairline);
+  --color-coral: var(--coral);
+  --color-magenta: var(--magenta);
+  --color-blue: var(--blue);
+  --color-purple: var(--purple);
+  --color-ok-bg: var(--ok-bg);
+  --color-ok: var(--ok);
+  --font-sans: var(--font-dm-sans), "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --font-mono: "SF Mono", Menlo, Consolas, monospace;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #ffffff;
+  color: var(--ink);
+  word-break: keep-all; /* 한국어 단어 중간에서 줄을 바꾸지 않는다 */
 }

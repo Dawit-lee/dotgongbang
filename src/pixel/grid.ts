@@ -28,7 +28,7 @@ export function parseGrid(text: string, palette: Palette): ParseResult {
 }
 
 /** 캔버스 ImageData에 바로 넣을 RGBA 바이트 */
-export function toRGBA(sprite: Sprite, palette: Palette): Uint8ClampedArray {
+export function toRGBA(sprite: Sprite, palette: Palette): Uint8ClampedArray<ArrayBuffer> {
   const colors = new Map(palette.map((c) => [c.key, rgb(c.hex)]));
   const out = new Uint8ClampedArray(sprite.width * sprite.height * 4);
   sprite.rows.forEach((row, y) =>
