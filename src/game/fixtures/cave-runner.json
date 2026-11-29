@@ -1,0 +1,77 @@
+{
+  "genre": "runner",
+  "title": "동굴 러너",
+  "sprites": {
+    "hero": [
+      [
+        "................",
+        ".....KKKKKK.....",
+        "....KNNNNNnK....",
+        "....KNSSSSnK....",
+        "....KSKSSKsK....",
+        "....KSSSSSsK....",
+        ".....KssssK.....",
+        "....KBBBBBbK....",
+        "...KSBBBBBbsK...",
+        "...KSBBBBbbsK...",
+        "....KBBBBbbK....",
+        "....KnnNNnnK....",
+        "....KNnK.KNnK...",
+        "....KNnK.KNnK...",
+        "...KKKKK.KKKKK..",
+        "................"
+      ]
+    ],
+    "rock": [
+      [
+        "....KKKK....",
+        "..KKGGGGKK..",
+        ".KGGWGGGGDK.",
+        ".KGWGGGGGDK.",
+        "KGGGGGGGDDDK",
+        "KGGGGGGDDDDK",
+        "KGGGGGDDDDDK",
+        "KDGGGDDDDDDK",
+        ".KDDDDDDDDK.",
+        "..KKKKKKKK.."
+      ]
+    ],
+    "crystal": [
+      [
+        "...KK...",
+        "..KLlK..",
+        "..KLlK..",
+        ".KLLllK.",
+        ".KLWllK.",
+        ".KLWllK.",
+        "KLWLlllK",
+        "KLWLlllK",
+        "KLLLlllK",
+        "KLLLlllK",
+        "KLLllllK",
+        "KLLllllK",
+        ".KKKKKK."
+      ]
+    ]
+  },
+  "player": {
+    "sprite": "hero",
+    "jumpVelocity": 360
+  },
+  "world": {
+    "gravity": 1200,
+    "speed": 120
+  },
+  "obstacles": [
+    {
+      "sprite": "rock"
+    },
+    {
+      "sprite": "crystal"
+    }
+  ],
+  "spawnGap": {
+    "min": 120,
+    "max": 220
+  }
+}

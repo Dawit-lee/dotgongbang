@@ -44,6 +44,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 실수에서 배운 점을 한 줄씩 쌓는다. 쌓이면 합치고 중복을 지운다.
 
 - 합격 예시 그림도 검사기를 통과시켜서 둔다. 손으로 그린 예시에 외톨이 픽셀이 있었다 (`docs/개선기록/001`).
+- 엔진 물리는 검사 공식(v²/2g)과 같아야 한다. 틱 적분 순서 때문에 점프가 3px 낮았다 (`docs/개선기록/002`).
 - 검사기 기준 숫자는 `src/pixel/checkArt.ts`의 `RULES`, `checkAnimation.ts`의 `ANIMATION_RULES`에 있다. 바꾸면 기획서 3-2절도 같이 고친다.
 
 ## Agent skills

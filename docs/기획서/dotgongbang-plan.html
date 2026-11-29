@@ -401,7 +401,7 @@ thead{display:table-header-group}
   <table>
     <thead><tr><th style="width:30mm">항목</th><th>방법</th></tr></thead>
     <tbody>
-      <tr><td><b>스키마</b></td><td>필수 값과 범위(속도·중력 등)를 확인한다</td></tr>
+      <tr><td><b>스키마</b> <span class="st done">구현됨</span></td><td>필수 값과 범위(속도·중력 등)를 확인한다. 오류는 경로와 받은 값을 모두 돌려준다</td></tr>
       <tr><td><b>깰 수 있는가</b></td><td>최대 점프 높이가 가장 높은 장애물보다 높다</td></tr>
       <tr><td><b>봇 플레이</b></td><td>rand를 주입해 고정 시드로 N초 플레이. 점수가 오르고 게임오버가 실제로 일어난다</td></tr>
       <tr><td><b>너무 쉬운가</b></td><td>아무 입력 없는 봇이 일정 시간 안에 죽는다</td></tr>
@@ -489,7 +489,7 @@ src/pixel/fixtures/hero.txt: 통과                  → 종료 코드 0</pre>
       <tr><td><b>pnpm check:art</b></td><td>격자 코드 검사를 터미널에서 돌린다. 불합격이면 종료 코드 1</td><td><span class="st done">완료</span></td></tr>
       <tr><td><b>CI</b></td><td>check → build → E2E. 실패하면 리포트를 올린다</td><td><span class="st done">완료</span></td></tr>
       <tr><td><b>LLM 가짜 응답</b></td><td>테스트에서는 고정 응답을 쓴다. 불량 그림을 받으면 수정 요청을 보내는지 확인한다</td><td><span class="st todo">예정</span></td></tr>
-      <tr><td><b>개선 기록</b></td><td>"실패 → 원인 → 수정 → 통과"를 남기고 README에 링크한다</td><td><span class="st done">1건</span></td></tr>
+      <tr><td><b>개선 기록</b></td><td>"실패 → 원인 → 수정 → 통과"를 남기고 README에 링크한다</td><td><span class="st done">2건</span></td></tr>
       <tr><td><b>작업 순서</b></td><td>질문 → 시안 → 스펙 → 티켓 → TDD</td><td><span class="st done">적용</span></td></tr>
       <tr><td><b>보고 형식</b></td><td>"확인한 것"과 "못 한 것"을 나눠 쓴다</td><td><span class="st done">적용</span></td></tr>
     </tbody>
@@ -516,7 +516,7 @@ src/pixel/fixtures/hero.txt: 통과                  → 종료 코드 0</pre>
   <div class="timeline">
     <div class="hi"><b>11/29 (토)</b><small>셋업, CI, 아트 검사 ① 완료</small></div>
     <div class="hi"><b>11/30 (일)</b><small>애니메이션 검사 ② 완료, Vercel 배포</small></div>
-    <div><b>12/1 (월)</b><small>러너 엔진 (결정적 tick), 스펙 스키마</small></div>
+    <div class="hi"><b>12/1 (월)</b><small>러너 엔진, 스펙 스키마 완료</small></div>
     <div><b>12/2 (화)</b><small>플레이 검사 ③ (봇 플레이)</small></div>
     <div><b>12/3 (수)</b><small>LLM 격자 코드 시험, 에이전트 루프</small></div>
     <div><b>12/4 (목)</b><small>에이전트 루프 fixture 테스트</small></div>

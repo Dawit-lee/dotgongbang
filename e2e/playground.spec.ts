@@ -3,6 +3,8 @@ import { expect, test } from "@playwright/test";
 test.describe("검사기 직접 써 보기", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/#playground");
+    // 개발 서버는 하이드레이션이 늦어, 그 전에 입력하면 처음 값과 섞인다
+    await page.waitForLoadState("networkidle");
   });
 
   const result = (page: import("@playwright/test").Page) => page.getByRole("region", { name: "검사 결과" });
