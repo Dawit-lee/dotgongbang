@@ -397,16 +397,17 @@ thead{display:table-header-group}
 <section class="chapter">
   <div class="kicker">04</div>
   <h1>검사 규칙 ③ · 돌려주는 형식</h1>
-  <h2 class="sec"><span>③</span>플레이 <span class="st todo" style="margin-left:6px">예정</span></h2>
+  <h2 class="sec"><span>③</span>플레이 <span class="st done" style="margin-left:6px">구현됨</span></h2>
   <table>
     <thead><tr><th style="width:30mm">항목</th><th>방법</th></tr></thead>
     <tbody>
-      <tr><td><b>스키마</b> <span class="st done">구현됨</span></td><td>필수 값과 범위(속도·중력 등)를 확인한다. 오류는 경로와 받은 값을 모두 돌려준다</td></tr>
-      <tr><td><b>깰 수 있는가</b></td><td>최대 점프 높이가 가장 높은 장애물보다 높다</td></tr>
-      <tr><td><b>봇 플레이</b></td><td>rand를 주입해 고정 시드로 N초 플레이. 점수가 오르고 게임오버가 실제로 일어난다</td></tr>
-      <tr><td><b>너무 쉬운가</b></td><td>아무 입력 없는 봇이 일정 시간 안에 죽는다</td></tr>
-      <tr><td><b>난이도</b></td><td>봇 N판의 생존 시간이 목표 범위 안이다. 봇은 사람보다 서툴러 목표를 낮게 잡는다</td></tr>
-      <tr><td><b>에러</b></td><td>콘솔 에러가 하나라도 있으면 실패</td></tr>
+      <tr><td><b>스키마</b></td><td>필수 값과 범위(속도·중력 등)를 확인한다. 오류는 경로와 받은 값을 모두 돌려준다</td></tr>
+      <tr><td><b>닿는가</b></td><td>점프 높이 v²/2g가 가장 높은 장애물보다 높다 <span class="st fail">불합격</span></td></tr>
+      <tr><td><b>건너가는가</b></td><td>공중에서 가는 거리가 장애물 폭 + 주인공 몸 폭보다 길다 <span class="st fail">불합격</span></td></tr>
+      <tr><td><b>봇 플레이</b></td><td>타이밍이 정확한 봇이 시드 1~20으로 30초씩. 생존 50% 미만 <span class="st fail">불합격</span>, 90% 미만 <span class="st warn">경고</span></td></tr>
+      <tr><td><b>부딪히는가</b></td><td>아무것도 안 하는 봇은 반드시 죽는다 <span class="st fail">불합격</span></td></tr>
+      <tr><td><b>너무 쉬운가</b></td><td>10초에 장애물 2개 미만 <span class="st warn">경고</span></td></tr>
+      <tr><td><b>에러</b></td><td>브라우저 콘솔 에러가 하나라도 있으면 실패 (E2E)</td></tr>
     </tbody>
   </table>
 
@@ -517,7 +518,7 @@ src/pixel/fixtures/hero.txt: 통과                  → 종료 코드 0</pre>
     <div class="hi"><b>11/29 (토)</b><small>셋업, CI, 아트 검사 ① 완료</small></div>
     <div class="hi"><b>11/30 (일)</b><small>애니메이션 검사 ② 완료, Vercel 배포</small></div>
     <div class="hi"><b>12/1 (월)</b><small>러너 엔진, 스펙 스키마 완료</small></div>
-    <div><b>12/2 (화)</b><small>플레이 검사 ③ (봇 플레이)</small></div>
+    <div class="hi"><b>12/2 (화)</b><small>플레이 검사 ③ 완료</small></div>
     <div><b>12/3 (수)</b><small>LLM 격자 코드 시험, 에이전트 루프</small></div>
     <div><b>12/4 (목)</b><small>에이전트 루프 fixture 테스트</small></div>
     <div><b>12/5 (금)</b><small>화면: 입력, 진행 기록, 플레이</small></div>
