@@ -12,7 +12,8 @@ function check(patch: (s: typeof caveRunner) => void = () => {}) {
 }
 const rules = (r: ReturnType<typeof checkPlay>) => r.issues.map((i) => `${i.level}:${i.rule}`);
 
-describe("checkPlay", () => {
+// 봇이 20판×30초를 두 번(봇·가만히) 돌린다. 커버리지 계측이 붙은 CI에서는 5초를 넘을 수 있다 (#11)
+describe("checkPlay", { timeout: 30_000 }, () => {
   it("예시 스펙(동굴 러너)은 문제가 없고 봇이 모든 판을 버틴다", () => {
     const r = check();
     expect(r.issues).toEqual([]);
