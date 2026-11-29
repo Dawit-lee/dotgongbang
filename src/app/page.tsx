@@ -1,9 +1,20 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { CheckPlayground } from "@/components/CheckPlayground";
+import { GamePlayer } from "@/components/GamePlayer";
+import caveRunner from "@/game/fixtures/cave-runner.json" with { type: "json" };
+import { checkPlay } from "@/game/play.ts";
+import { validateSpec } from "@/game/spec.ts";
 
 // 빌드할 때 한 번 읽는다 (검사기 테스트의 합격 예시와 같은 파일)
 const hero = readFileSync(join(process.cwd(), "src/pixel/fixtures/hero.txt"), "utf8").trimEnd();
+
+// 예시 게임도 에이전트가 만든 게임과 같은 관문을 지난다: 스펙 검증 → 플레이 검사 (빌드할 때 한 번)
+const example = (() => {
+  const r = validateSpec(caveRunner);
+  if (!r.ok) throw new Error(`예시 스펙 오류: ${r.errors.join(", ")}`);
+  return { game: r.game, play: checkPlay(r.game) };
+})();
 
 const steps = [
   { title: "글 입력", desc: "만들고 싶은 게임을 한두 문장으로 적는다", done: false },
@@ -11,8 +22,8 @@ const steps = [
   { title: "스프라이트 생성", desc: "주인공·장애물·타일을 격자 코드로 그린다", done: false },
   { title: "아트 검사 ① ②", desc: "그림 한 장과 애니메이션 묶음을 숫자로 판정한다", done: true },
   { title: "게임 스펙 생성", desc: "엔진이 읽을 JSON을 만든다", done: false },
-  { title: "플레이 검사 ③", desc: "고정 시드로 봇이 플레이한다", done: false },
-  { title: "플레이", desc: "통과한 게임을 브라우저에서 바로 플레이한다", done: false },
+  { title: "플레이 검사 ③", desc: "고정 시드로 봇이 20판 플레이한다", done: true },
+  { title: "플레이", desc: "통과한 게임을 브라우저에서 바로 플레이한다", done: true },
 ];
 
 const cards = [
@@ -86,6 +97,29 @@ export default function Home() {
             </li>
           ))}
         </ol>
+      </section>
+
+      <section aria-labelledby="game-title">
+        <h2 id="game-title" className="text-3xl font-bold tracking-tight sm:text-4xl">예시 게임: {example.game.spec.title}</h2>
+        <p className="mb-8 mt-2 text-steel">손으로 만든 예시 스펙입니다. 에이전트가 만든 게임과 같은 검사를 통과해야 화면에 올라옵니다.</p>
+        <GamePlayer game={example.game} />
+        <dl className="mt-6 grid grid-cols-2 border-y border-hairline sm:grid-cols-4">
+          {[
+            ["점프 높이", `${example.play.stats.jumpHeight}px`, `가장 높은 장애물 ${example.play.stats.tallest}px`],
+            ["공중 이동", `${example.play.stats.airDistance}px`, `넘어야 하는 폭 ${example.play.stats.widest}px`],
+            ["봇 생존", `${Math.round(example.play.stats.survival * 100)}%`, "시드 1~20, 30초씩"],
+            ["10초 장애물", `${example.play.stats.obstaclesPer10s}개`, `가만히 있으면 ${example.play.stats.idleDeathSeconds}초에 끝`],
+          ].map(([k, v, sub]) => (
+            <div key={k} className="p-4 [&:not(:first-child)]:border-l [&:not(:first-child)]:border-hairline">
+              <dt className="text-xs text-steel">{k}</dt>
+              <dd className="text-2xl font-semibold tracking-tight">{v}</dd>
+              <dd className="text-xs text-stone">{sub}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="mt-3 text-sm text-steel">
+          플레이 검사 결과: {example.play.issues.length === 0 ? "문제 없음" : example.play.issues.map((i) => i.message).join(" / ")}
+        </p>
       </section>
 
       <section id="playground" aria-labelledby="playground-title" className="scroll-mt-8">

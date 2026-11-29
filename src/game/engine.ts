@@ -42,7 +42,7 @@ export function hitbox({ rows }: Sprite): Box {
 }
 
 /** 발(불투명 칸 맨 아래)이 바닥에 닿을 때 그림 윗변의 y */
-const restY = (s: Sprite) => {
+export const restY = (s: Sprite) => {
   const b = hitbox(s);
   return SCREEN.ground - (b.y + b.h);
 };
