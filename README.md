@@ -1,36 +1,153 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 도트공방
 
-## Getting Started
+AI가 만든 픽셀아트를 게임에 바로 넣을 수 있게 고쳐 주는 웹 서비스입니다.
+규칙으로 진단하고, 격자·색·투명을 자동으로 교정하고, 러너 게임 안에서 결과를 보여 줍니다.
 
-First, run the development server:
+- 배포 주소: https://dotgongbang.vercel.app
+- 구동 영상: (준비 중)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## 왜 만들었나
+
+GPT·Midjourney가 만든 "픽셀아트"는 그대로 게임에 넣을 수 없습니다.
+한 칸이 12~13px로 흔들리고, 색이 수만 개이고, 가장자리가 반투명으로 번져 있습니다.
+손으로 고치면 그림 한 장에 수십 분이 걸립니다.
+도트공방은 이 일을 규칙과 코드로 몇 초 만에 합니다.
+
+## 주요 기능
+
+| 기능 | 하는 일 |
+|---|---|
+| 진단 | 크기, 색 수, 반투명 픽셀, 팔레트 밖 색, 확대 배율(격자)을 숫자로 잽니다 |
+| 자동 교정 | 격자를 찾아 한 칸 = 한 색으로 줄이고, 팔레트 색으로 묶고, 반투명을 없앱니다 |
+| 내 팔레트 | 기본 16색 대신 내 게임 팔레트(JSON)를 올려 그 색으로 교정합니다 |
+| 아트 검사 ① | 외곽선, 단색 덩어리, 빛 방향, 디더링, 외톨이 픽셀을 판정하고 위치를 알려 줍니다 |
+| 내려받기 | 1배 PNG와 격자 코드(텍스트)로 내려받습니다 |
+| 게임 미리보기 | 고친 그림을 러너 게임의 주인공으로 넣어 실제 크기로 플레이해 봅니다 |
+| 실험 기능 | 한 줄 글로 러너 게임을 만듭니다. Claude가 그리고, 검사에 떨어지면 스스로 고칩니다(최대 3번) |
+
+이미지는 서버로 보내지 않습니다.
+교정은 모두 브라우저에서 합니다.
+
+## 교정 흐름
+
+```mermaid
+flowchart TD
+  A[AI 픽셀아트 이미지 올리기] --> B[진단: 크기·색 수·반투명·격자]
+  B --> C[격자 찾기: 경계 세기 → 주기 → 경계 따라 자르기]
+  C --> D[칸마다 다수결로 한 색]
+  D --> E[팔레트 색으로 묶기 · 반투명 없애기]
+  E --> F[아트 검사 ①]
+  F --> G[PNG·격자 코드 내려받기]
+  F --> H[러너 게임 미리보기]
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+실제 ChatGPT 그림(1254×1254)으로 시험한 결과입니다.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| 항목 | 교정 전 | 교정 후 |
+|---|---|---|
+| 크기 | 1254×1254 | 100×102 |
+| 색 수 | 66,118색 | 12색 (기본 16색 팔레트) |
+| 격자 | 칸 12·13px 섞임 | 한 칸 = 한 색 |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 실험 기능: 글 → 러너 게임 에이전트
 
-## Learn More
+```mermaid
+flowchart TD
+  P[게임 설명 한 줄] --> S[Claude: 스펙 JSON + 격자 코드 그림]
+  S --> V1[스펙 검증]
+  V1 --> V2[그림 검사 ① ②]
+  V2 --> V3[플레이 검사 ③: 봇이 20판 플레이]
+  V3 -->|통과| OK[브라우저에서 플레이]
+  V1 -->|불합격 이유| S
+  V2 -->|불합격 이유| S
+  V3 -->|불합격 이유| S
+```
 
-To learn more about Next.js, take a look at the following resources:
+- 에이전트는 코드를 만들지 않고 데이터(스펙 JSON, 격자 코드 그림)만 만듭니다. 생성된 JS를 실행하지 않습니다.
+- 모델은 `claude-opus-5-5`입니다. 구조화 출력(json_schema)과 스트리밍을 씁니다.
+- 공개 주소라 IP마다 10분에 5번으로 요청을 제한합니다.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+실제 Claude로 5판을 돌려 잰 결과입니다 (`pnpm measure:agent`, 원본 `docs/측정/`).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| 항목 | 결과 |
+|---|---|
+| 통과 | 5판 중 5판, 모두 첫 시도 |
+| 평균 시간 | 31.6초 |
+| 평균 비용 | 약 0.06달러 |
 
-## Deploy on Vercel
+## AI 에이전트가 스스로 검증하는 개발 환경
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+이 저장소는 Claude Code(AI 코딩 에이전트)로 만들었습니다.
+에이전트가 사람 눈 없이 스스로 합격·불합격을 판정하도록 환경을 짰습니다.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| 장치 | 내용 |
+|---|---|
+| 작업 규칙 | [`AGENTS.md`](AGENTS.md): 원칙, 명령, 완료 기준, 실수에서 배운 점 |
+| 한 줄 검사 | `pnpm check` = lint + 타입 검사 + 단위 테스트. 커밋 전에 반드시 통과 |
+| 결정적 검사기 | 픽셀아트 규칙을 숫자로 판정합니다. 엔진 난수는 주입받아 같은 입력이면 같은 결과가 나옵니다 |
+| 같은 검사기 공유 | 서비스의 아트 검사, 에이전트의 그림 검사, 개발용 `pnpm check:art`가 같은 코드를 씁니다 |
+| E2E | Playwright로 실제 화면을 누르고, 콘솔 에러가 하나라도 있으면 실패로 봅니다 |
+| CI | GitHub Actions에서 check → build → E2E를 push마다 돌립니다 |
+| 개선기록 | 테스트 실패에서 배운 것을 "실패 → 원인 → 수정 → 통과"로 남깁니다 ([`docs/개선기록/`](docs/개선기록)) |
+| 인계 문서 | 다음 세션이 이어받을 일을 [`docs/agents/handoff.md`](docs/agents/handoff.md)에 적습니다 |
+
+개선기록 예시:
+
+- [001](docs/개선기록/001-주인공-외톨이-픽셀.md): 손으로 그린 합격 예시가 검사기에 떨어졌습니다. 예시도 검사기를 통과시켜 둡니다.
+- [002](docs/개선기록/002-점프-높이-3px-모자람.md): 엔진 적분 순서 때문에 점프가 검사 공식보다 3px 낮았습니다.
+- [003](docs/개선기록/003-격자-추정-기준이-1을-넘음.md): 옮겨 온 원본 격자 추정 코드의 기준이 1을 넘어 완벽한 격자도 놓쳤습니다.
+- [004](docs/개선기록/004-AI-그림-칸-크기가-흔들림.md): 실제 AI 그림은 칸 크기가 흔들려 격자를 놓쳤습니다. 경계를 따라 자르게 고쳤습니다.
+
+## 테스트
+
+| 종류 | 개수 | 위치 |
+|---|---|---|
+| 단위 테스트 (Vitest) | 69개 | `src/**/*.test.ts` |
+| E2E (Playwright) | 17개 | `e2e/` |
+
+- 검사기는 통과 예시와 불합격 예시를 둘 다 둡니다.
+- 테스트에서는 LLM을 부르지 않고 고정 응답(fixture)을 씁니다.
+- 교정 테스트는 합격 그림을 일부러 키우고 흐리고 칸을 흔든 뒤, 원래 그림으로 95% 이상 되돌리는지 봅니다.
+
+## 실행
+
+Node 24와 pnpm이 필요합니다.
+
+```bash
+pnpm install
+```
+
+```bash
+pnpm dev
+```
+
+http://localhost:3000 에서 엽니다.
+실험 기능을 쓰려면 `.env.local`에 `ANTHROPIC_API_KEY`를 넣습니다. 교정 기능은 키 없이 됩니다.
+
+| 명령 | 하는 일 |
+|---|---|
+| `pnpm check` | lint + 타입 검사 + 단위 테스트 |
+| `pnpm test:e2e` | E2E 테스트 (개발 서버를 스스로 띄웁니다) |
+| `pnpm check:art <그림.txt> [--size 16x16]` | 격자 코드 그림 검사 |
+| `pnpm measure:agent [판 수]` | 실제 Claude로 에이전트 성공률·시간·비용 측정 (비용이 듭니다) |
+| `pnpm build` | 프로덕션 빌드 |
+
+## 구조
+
+```
+src/pixel/   진단·교정(fix.ts), 아트 검사 ①, 애니메이션 검사 ②, 팔레트, 격자 코드
+src/game/    러너 엔진, 스펙 검증, 플레이 검사 ③(봇)
+src/agent/   에이전트 루프, Claude 호출, 스펙 초안 스키마
+src/app/     화면과 /api/generate
+src/components/  교정 화면, 게임 화면, 검사기 놀이터, 에이전트 화면
+e2e/         Playwright 테스트
+docs/        기획서, 개선기록, 측정 결과, 인계 문서
+```
+
+기술: Next.js 16, React 19, TypeScript, Tailwind CSS v4, Vitest, Playwright, Anthropic SDK, Vercel.
+
+## 한계
+
+- 흐림이 심하면 1칸짜리 눈·하이라이트가 근처 색으로 뭉개집니다. 외톨이 픽셀 경고로만 알립니다.
+- 외곽선·명암 같은 그림 자체의 문제는 자동으로 고치지 않습니다. 위치를 알려 주면 손으로 고치거나 다시 생성합니다.
+- 입력은 1536px·10MB까지입니다. 브라우저에서 계산하기 때문입니다.
