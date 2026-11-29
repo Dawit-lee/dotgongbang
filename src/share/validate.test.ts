@@ -26,6 +26,24 @@ describe("validateShare 통과", () => {
   });
 });
 
+describe("validateShare 경계 (변이 테스트로 찾은 빈틈, #13)", () => {
+  it("이름은 앞뒤 공백을 지우고 저장하고, 1글자도 받는다", () => {
+    const r = validateShare({ ...sprite, name: "  가  " });
+    expect(r.ok && r.kind === "sprite" && r.data.name).toBe("가");
+  });
+
+  it.each([
+    ["배열 본문", []],
+    ["공백뿐인 이름", { ...sprite, name: "   " }],
+    ["글자 아닌 것이 섞인 줄", { ...sprite, rows: ["K", 1] }],
+    ["둘째 줄만 257칸", { ...sprite, rows: ["K", "K".repeat(257)] }],
+    ["빈 줄", { ...sprite, rows: ["K", ""] }],
+    ["; 주석 줄", { ...sprite, rows: ["K", "; 메모"] }],
+  ])("%s는 거절한다", (_, input) => {
+    expect(validateShare(input).ok).toBe(false);
+  });
+});
+
 describe("validateShare 거절", () => {
   it.each([
     ["객체가 아님", "그림", "객체"],

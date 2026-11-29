@@ -18,6 +18,15 @@ describe("checkArt", () => {
     expect(checkArt(hero, DEFAULT_PALETTE, { width: 16, height: 16 })).toEqual([]);
   });
 
+  it("가로나 세로 한쪽만 달라도 불합격 (변이 테스트로 찾은 빈틈, #13)", () => {
+    expect(rules(sprite("KK\nKK"), { width: 2, height: 3 })).toContain("fail:size");
+    expect(rules(sprite("KK\nKK"), { width: 3, height: 2 })).toContain("fail:size");
+  });
+
+  it("모두 투명한 그림은 비었다고 불합격하고 다른 규칙은 보지 않는다 (#13)", () => {
+    expect(checkArt(sprite("..\n.."), DEFAULT_PALETTE, { width: 2, height: 2 })).toEqual([{ rule: "empty", level: "fail", message: "불투명 칸이 하나도 없다" }]);
+  });
+
   it("크기가 다르면 불합격", () => {
     const [issue] = checkArt(sprite("KK\nKK"), DEFAULT_PALETTE, { width: 16, height: 16 });
     expect(issue).toEqual({ rule: "size", level: "fail", message: "크기 2×2 (기대 16×16)" });
