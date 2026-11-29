@@ -4,14 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import { createState, DT, PLAYER_X, restY, score, SCREEN, step, type State } from "@/game/engine.ts";
 import type { Game } from "@/game/spec.ts";
 import { toRGBA } from "@/pixel/grid.ts";
-import { DEFAULT_PALETTE } from "@/pixel/palette.ts";
+import { DEFAULT_PALETTE, type Palette } from "@/pixel/palette.ts";
 
 type Phase = "ready" | "playing" | "over";
 const SKY = "#3b2f4a"; // 팔레트 D (깊은 그늘)
 const FLOOR = "#1a1423"; // 팔레트 K
 
 /** 320×180 화면을 정수 배로 키워 그린다. 엔진은 고정 틱으로 돌리고, 화면 갱신 속도와 상관없다 */
-export function GamePlayer({ game }: { game: Game }) {
+export function GamePlayer({ game, palettes }: { game: Game; palettes?: Record<string, Palette> }) {
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [scale, setScale] = useState(3);
@@ -34,17 +34,17 @@ export function GamePlayer({ game }: { game: Game }) {
     return () => ro.disconnect();
   }, []);
 
-  // 그림은 처음에 한 번만 1배 캔버스로 만들어 둔다
+  // 그림은 한 번만 1배 캔버스로 만든다. 게임이 바뀌면 부모가 key를 바꿔 새로 마운트한다(판 초기화)
   const images = useRef<Record<string, OffscreenCanvas>>({});
   useEffect(() => {
     images.current = Object.fromEntries(
       Object.entries(game.sprites).map(([name, [s]]) => {
         const c = new OffscreenCanvas(s.width, s.height);
-        c.getContext("2d")!.putImageData(new ImageData(toRGBA(s, DEFAULT_PALETTE), s.width, s.height), 0, 0);
+        c.getContext("2d")!.putImageData(new ImageData(toRGBA(s, palettes?.[name] ?? DEFAULT_PALETTE), s.width, s.height), 0, 0);
         return [name, c];
       }),
     );
-  }, [game]);
+  }, [game, palettes]);
 
   useEffect(() => {
     const ctx = canvas.current?.getContext("2d");

@@ -30,3 +30,24 @@ export function luminance(hex: string): number {
   const [r, g, b] = rgb(hex);
   return 0.299 * r + 0.587 * g + 0.114 * b;
 }
+
+/** 사용자가 올린 팔레트 JSON 검사 (신뢰 경계). 형식: {"colors":[{"key","hex","role"}]} */
+export function parsePalette(input: unknown): { ok: true; palette: Palette } | { ok: false; errors: string[] } {
+  const colors = typeof input === "object" && input !== null && "colors" in input ? input.colors : undefined;
+  if (!Array.isArray(colors) || colors.length === 0) return { ok: false, errors: ["colors 배열에 색이 1개 이상 필요"] };
+  const errors: string[] = [];
+  const seen = new Set<string>();
+  const palette: PaletteColor[] = [];
+  colors.forEach((c: unknown, i) => {
+    const at = `${i + 1}번째 색`;
+    const { key, hex, role } = (typeof c === "object" && c !== null ? c : {}) as Record<string, unknown>;
+    if (typeof key !== "string" || [...key].length !== 1 || key === "." || !key.trim())
+      return errors.push(`${at}: key는 한 글자여야 한다 (받은 값 ${JSON.stringify(key)})`);
+    const h = typeof hex === "string" ? hex.trim().replace(/^#/, "").toLowerCase() : "";
+    if (!/^[0-9a-f]{6}$/.test(h)) return errors.push(`${at}: hex는 #rrggbb여야 한다 (받은 값 ${JSON.stringify(hex)})`);
+    if (seen.has(key)) return errors.push(`${at}: key '${key}'가 겹친다`);
+    seen.add(key);
+    palette.push({ key, hex: `#${h}`, role: typeof role === "string" ? role : "" });
+  });
+  return errors.length ? { ok: false, errors } : { ok: true, palette };
+}

@@ -10,7 +10,9 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 # 도트공방 — 작업 규칙
 
-글로 적은 게임을 픽셀아트 게임으로 만들고, 스스로 검사해 고치는 AI 에이전트 웹 서비스.
+AI가 만든 픽셀아트 이미지를 규칙으로 진단하고 게임에 맞게 자동 교정하는 웹 서비스 (2026-11-29 방향 전환, `docs/기획서.md` 0절).
+교정은 `src/pixel/fix.ts`(인생싸움 pixel_check 이식)가 브라우저에서 한다. 이미지를 서버로 보내지 않는다.
+글 → 러너 게임 생성(`src/agent/`)은 실험 기능으로 남겨 두었다.
 기획은 `docs/기획서.md`, 이어받을 일은 `docs/agents/handoff.md`를 먼저 읽는다.
 답·보고·문서는 한국어로 쓴다.
 
@@ -52,6 +54,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 - 합격 예시 그림도 검사기를 통과시켜서 둔다. 손으로 그린 예시에 외톨이 픽셀이 있었다 (`docs/개선기록/001`).
 - 엔진 물리는 검사 공식(v²/2g)과 같아야 한다. 틱 적분 순서 때문에 점프가 3px 낮았다 (`docs/개선기록/002`).
+- 옮겨 온 코드는 원본과 같은 입력으로 맞대 본다. 원본 격자 추정은 유효 경계 9개 미만이면 기준이 1을 넘어 격자를 놓쳤다 (`docs/개선기록/003`).
 - 검사기 기준 숫자는 `src/pixel/checkArt.ts`의 `RULES`, `checkAnimation.ts`의 `ANIMATION_RULES`에 있다. 바꾸면 기획서 3-2절도 같이 고친다.
 
 ## Agent skills

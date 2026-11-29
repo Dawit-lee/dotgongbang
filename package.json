@@ -13,7 +13,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "check": "pnpm lint && pnpm typecheck && pnpm test",
-    "check:art": "node src/pixel/cli.ts"
+    "check:art": "node src/pixel/cli.ts",
+    "measure:agent": "node --env-file=.env.local scripts/measure-agent.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",

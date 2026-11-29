@@ -10,7 +10,7 @@ export const MODEL = "claude-opus-5-5";
  * - 거절되면 서버 쪽 대체 모델로 이어서 받는다(fallbacks: "default").
  * - 응답이 길 수 있어 스트리밍으로 받는다(HTTP 시간 초과 방지).
  */
-export function claudeDesigner(client = new Anthropic()): Designer {
+export function claudeDesigner(client = new Anthropic(), onUsage?: (u: Anthropic.Beta.BetaUsage) => void): Designer {
   const messages: Anthropic.Beta.BetaMessageParam[] = [];
   return async (text) => {
     messages.push({ role: "user", content: text });
@@ -32,6 +32,7 @@ export function claudeDesigner(client = new Anthropic()): Designer {
         if (e instanceof Anthropic.BadRequestError) throw new FatalError(`요청이 거부됐습니다: ${e.message}`);
         throw e; // 429·5xx·연결 오류는 SDK가 이미 재시도했다. 루프가 한 번 더 묻는다
       });
+    onUsage?.(res.usage);
     // 생각 블록까지 그대로 돌려줘야 다음 턴에 이어진다
     messages.push({ role: "assistant", content: res.content });
     if (res.stop_reason === "refusal") throw new Error("모델이 요청을 거절했다");
