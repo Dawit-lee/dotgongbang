@@ -4,8 +4,12 @@ import { readFileSync } from "node:fs";
 import postgres from "postgres";
 
 const url = process.env.DATABASE_URL;
+const vercelEnv = process.env.VERCEL_ENV;
 if (!url) {
   console.log("db:migrate: DATABASE_URL이 없어 건너뜀");
+} else if (vercelEnv && vercelEnv !== "production") {
+  // 미리보기 배포는 운영과 같은 DB를 쓴다. 병합 전 스키마가 운영 DB에 먼저 들어가지 않게 한다
+  console.log(`db:migrate: Vercel ${vercelEnv} 빌드라 건너뜀 (운영 빌드에서만 적용)`);
 } else {
   const sql = postgres(url, { max: 1, onnotice: () => {} });
   await sql.unsafe(readFileSync(new URL("../db/schema.sql", import.meta.url), "utf8")).simple();

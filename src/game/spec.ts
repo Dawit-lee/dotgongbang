@@ -57,7 +57,7 @@ export function validateSpec(input: unknown): SpecResult {
       });
     }
   const ref = (path: string, v: unknown) => {
-    if (typeof v !== "string" || !(isObj(s.sprites) && v in s.sprites)) errors.push(`${path}: sprites에 없는 이름 ${JSON.stringify(v)}`);
+    if (typeof v !== "string" || !(isObj(s.sprites) && Object.hasOwn(s.sprites, v))) errors.push(`${path}: sprites에 없는 이름 ${JSON.stringify(v)}`);
   };
 
   const player = isObj(s.player) ? s.player : {};

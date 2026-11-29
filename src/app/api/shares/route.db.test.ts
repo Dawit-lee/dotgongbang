@@ -11,7 +11,7 @@ vi.mock("@/db/client.ts", () => ({ db: () => sql }));
 
 let ipSeq = 0;
 const post = (body: unknown, ip = `10.0.0.${++ipSeq}`) =>
-  POST(new Request("http://localhost/api/shares", { method: "POST", headers: { "x-forwarded-for": ip }, body: typeof body === "string" ? body : JSON.stringify(body) }));
+  POST(new Request("http://localhost/api/shares", { method: "POST", headers: { "x-real-ip": ip }, body: typeof body === "string" ? body : JSON.stringify(body) }));
 const get = (id: string) => GET(new Request(`http://localhost/api/shares/${id}`), { params: Promise.resolve({ id }) });
 const sprite = { kind: "sprite", name: "주인공", palette: DEFAULT_PALETTE, rows: ["KK", "K."] };
 
@@ -52,8 +52,25 @@ describe.skipIf(!TEST_DATABASE_URL)("공유 API ↔ Postgres", () => {
     expect((await post("그림")).status).toBe(400);
   });
 
-  it("너무 큰 본문은 413 (경계: 한도 바로 위)", async () => {
-    const res = await post({ ...sprite, name: "x".repeat(300_000) });
+  // 한도는 바이트(UTF-8). 본문 전체가 정확히 한도면 받고(검증에서 400), 1바이트 넘으면 413
+  const sized = (bytes: number, ch = "x") => {
+    const base = JSON.stringify({ ...sprite, name: "" });
+    const unit = new TextEncoder().encode(ch).length;
+    return base.replace('"name":""', `"name":"${ch.repeat((bytes - new TextEncoder().encode(base).length) / unit)}"`);
+  };
+  it("본문 크기 경계: 200,000바이트는 받고 200,001바이트는 413 (#9)", async () => {
+    expect((await post(sized(200_000))).status).toBe(400);
+    expect((await post(sized(200_001))).status).toBe(413);
+  });
+
+  it("한글은 바이트로 센다: 글자 수는 한도 안이어도 바이트가 넘으면 413 (#9)", async () => {
+    const body = sized(200_001 + 2, "가"); // 한 글자 3바이트
+    expect(body.length).toBeLessThan(200_000);
+    expect((await post(body)).status).toBe(413);
+  });
+
+  it("content-length가 한도를 넘으면 본문을 읽기 전에 413 (#9)", async () => {
+    const res = await POST(new Request("http://localhost/api/shares", { method: "POST", headers: { "content-length": "999999999" }, body: "{}" }));
     expect(res.status).toBe(413);
   });
 
@@ -61,6 +78,14 @@ describe.skipIf(!TEST_DATABASE_URL)("공유 API ↔ Postgres", () => {
     const codes = [];
     for (let i = 0; i < 21; i++) codes.push((await post(sprite, "10.9.9.9")).status);
     expect(codes.slice(0, 20).every((c) => c === 201)).toBe(true);
+    expect(codes[20]).toBe(429);
+  });
+
+  it("x-forwarded-for를 바꿔 보내도 같은 접속(x-real-ip)으로 센다 (#9)", async () => {
+    const send = (i: number) =>
+      POST(new Request("http://localhost/api/shares", { method: "POST", headers: { "x-real-ip": "10.7.7.7", "x-forwarded-for": `1.2.3.${i}` }, body: JSON.stringify(sprite) }));
+    const codes = [];
+    for (let i = 0; i < 21; i++) codes.push((await send(i)).status);
     expect(codes[20]).toBe(429);
   });
 
