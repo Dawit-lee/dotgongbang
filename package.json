@@ -5,11 +5,16 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node scripts/db-migrate.ts && next build",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
+    "test:db": "docker compose up -d --wait && TEST_DATABASE_URL=postgres://dot:dot@localhost:54329/dotgongbang vitest run",
+    "db:up": "docker compose up -d --wait && DATABASE_URL=postgres://dot:dot@localhost:54329/dotgongbang node scripts/db-migrate.ts",
+    "db:down": "docker compose down",
+    "db:reset": "docker compose down -v && pnpm db:up",
+    "db:migrate": "node scripts/db-migrate.ts",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "check": "pnpm lint && pnpm typecheck && pnpm test",
@@ -19,6 +24,7 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
     "next": "16.4.6",
+    "postgres": "^4.1.1",
     "react": "19.3.0",
     "react-dom": "19.3.0"
   },

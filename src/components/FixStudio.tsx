@@ -7,6 +7,7 @@ import { diagnose, fixImage, type Rgba } from "@/pixel/fix.ts";
 import { toRGBA, type Sprite } from "@/pixel/grid.ts";
 import { DEFAULT_PALETTE, parsePalette, type Palette } from "@/pixel/palette.ts";
 import { GamePlayer } from "./GamePlayer";
+import { ShareButton } from "./ShareButton";
 import { SpriteCanvas } from "./SpriteCanvas";
 
 // 올리는 파일 한도 (브라우저에서 바로 계산하므로 너무 크면 멈춘다)
@@ -174,6 +175,9 @@ export function FixStudio({ example }: { example: Game }) {
                   격자 코드 내려받기
                 </button>
               </div>
+              {result.sprite.width > 0 && (
+                <ShareButton key={`${src.url}|${palette.name}`} payload={{ kind: "sprite", name: src.name, palette: palette.colors, rows: result.sprite.rows }} />
+              )}
             </section>
           </div>
 

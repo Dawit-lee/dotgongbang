@@ -92,3 +92,26 @@
 - 게임 화면 연결은 `322dbb7`로 push.
 - 에이전트 루프도 커밋해 push함. 커밋 안 한 파일 없음.
 - 알아 둘 것: 미리보기 서버(3000)가 켜져 있으면 `CI=1 pnpm test:e2e`는 포트 충돌로 실패한다. 그때는 `pnpm test:e2e`로 돌린다.
+
+## 2026-11-30 · 저장소: 공유 링크 (#2, 브랜치 `feat/share-db`)
+
+### 한 일
+- Postgres 연동(`postgres` 패키지): `db/schema.sql`(shares, rate_hits), `src/db/client.ts`(`db()`), `src/db/store.ts`(saveShare·getShare·allow).
+- 입력 검증 `src/share/validate.ts`: 그림(이름 60자, 256×256, 팔레트 글자), 게임(스펙 검증).
+- API: `POST /api/shares`(413·400·503·429·201), `GET /api/shares/[id]`(404·503·200). 생성 API 요청 제한을 메모리에서 DB로.
+- 화면: `ShareButton`(교정·에이전트 화면), 공유 화면 `/s/[id]`(`SharedView`, 클라이언트에서 API 읽기).
+- 테스트: 검증 단위 16개, DB 통합(저장소 7, 공유 API 9, 생성 API 2), E2E 공유 3개. 전체 단위 103, E2E 20 통과.
+- 결함 주입: 잠금을 빼면 동시 30개 중 12개 통과 → 테스트가 잡음 (개선기록 005).
+- CI에 Postgres 서비스 컨테이너, `pnpm build` 앞에 스키마 적용.
+
+### 정한 것
+- 통합 테스트는 파일마다 새 스키마(`src/db/testDb.ts`)로 데이터를 나눈다.
+- 로컬 DB는 Docker(`compose.yaml`, 포트 54329). `.env.example`에 주소.
+
+### 남은 일
+- **병합 전에** Vercel에 Neon Postgres 연결(사용자): 연결하면 `DATABASE_URL`이 생긴다. 없이 병합하면 배포에서 공유·실험 기능이 503.
+- 위험: 처음 `pnpm test:db` 1번이 실패했고 다시 8번은 통과(그 판만 19.5초, 평소 4초). 바쁜 순간의 시간 초과로 보이나 원인 미확인.
+- #3 프론트 컴포넌트 테스트·커버리지, #1 README 제출 양식, #4 영상.
+
+### 커밋 안 한 파일
+- 이 브랜치 작업 전부(아래 커밋에 넣는다).

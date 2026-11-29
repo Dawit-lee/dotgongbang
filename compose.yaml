@@ -1,0 +1,13 @@
+# 로컬 개발·통합 테스트용 Postgres. 배포는 Vercel의 Neon Postgres를 쓴다
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: dot
+      POSTGRES_PASSWORD: dot
+      POSTGRES_DB: dotgongbang
+    ports: ["54329:5432"]
+    healthcheck:
+      test: pg_isready -U dot
+      interval: 1s
+      retries: 30

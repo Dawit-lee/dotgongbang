@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { PROMPT_LIMIT, type AgentEvent, type Stage } from "@/agent/loop.ts";
 import { GamePlayer } from "./GamePlayer";
+import { ShareButton } from "./ShareButton";
 
 const EXAMPLES = ["박쥐를 피하는 동굴 러너", "눈 덮인 산을 달리는 펭귄", "선인장을 넘는 사막 여우"];
 const STAGE: Record<Stage, string> = { spec: "스펙 검증", art: "그림 검사 ① ②", play: "플레이 검사 ③" };
@@ -103,6 +104,7 @@ export function AgentStudio() {
         <div className="flex flex-col gap-3">
           <h3 className="text-2xl font-bold tracking-tight">{done.game.spec.title}</h3>
           <GamePlayer game={done.game} />
+          <ShareButton key={done.game.spec.title} payload={{ kind: "game", spec: done.game.spec }} label="이 게임 공유 링크 만들기" />
         </div>
       )}
       {gaveUp && <p className="text-sm text-steel">검사를 통과하지 못했습니다. 설명을 조금 바꿔 다시 시도해 보세요.</p>}

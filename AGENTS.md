@@ -31,7 +31,9 @@ AI가 만든 픽셀아트 이미지를 규칙으로 진단하고 게임에 맞�
 | `pnpm check` | lint + 타입 검사 + 단위 테스트. 커밋 전에 반드시 통과 |
 | `pnpm test:e2e` | Playwright E2E (개발 서버를 스스로 띄운다) |
 | `pnpm check:art <그림.txt> [프레임.txt ...] [--size 16x16] [--motion idle\|run]` | 격자 코드 그림 검사 ①. 여러 장이면 애니메이션 검사 ②까지. 불합격이 있으면 종료 코드 1 |
-| `pnpm build` | 프로덕션 빌드 |
+| `pnpm db:up` / `pnpm db:down` / `pnpm db:reset` | 로컬 Postgres(Docker, 포트 54329) 켜기·끄기·비우기. 켤 때 스키마 적용 |
+| `pnpm test:db` | DB 통합 테스트까지 포함한 전체 단위 테스트. `pnpm check`는 `TEST_DATABASE_URL`이 없으면 DB 테스트를 건너뛴다. DB를 건드렸으면 반드시 돌린다 |
+| `pnpm build` | 스키마 적용(`DATABASE_URL`이 있을 때) + 프로덕션 빌드 |
 
 ## 에이전트 (LLM)
 
@@ -56,6 +58,7 @@ AI가 만든 픽셀아트 이미지를 규칙으로 진단하고 게임에 맞�
 - 엔진 물리는 검사 공식(v²/2g)과 같아야 한다. 틱 적분 순서 때문에 점프가 3px 낮았다 (`docs/개선기록/002`).
 - 옮겨 온 코드는 원본과 같은 입력으로 맞대 본다. 원본 격자 추정은 유효 경계 9개 미만이면 기준이 1을 넘어 격자를 놓쳤다 (`docs/개선기록/003`).
 - AI 그림은 칸 크기가 12·13px처럼 흔들린다. 고정 간격 대신 경계를 따라 자른다 (`docs/개선기록/004`).
+- 동시성 코드는 테스트를 쓴 뒤 일부러 고장 내서 잡히는지 본다. 요청 제한에서 잠금을 빼면 한도 5에 12개가 통과했다 (`docs/개선기록/005`).
 - 검사기 기준 숫자는 `src/pixel/checkArt.ts`의 `RULES`, `checkAnimation.ts`의 `ANIMATION_RULES`에 있다. 바꾸면 기획서 3-2절도 같이 고친다.
 
 ## Agent skills
