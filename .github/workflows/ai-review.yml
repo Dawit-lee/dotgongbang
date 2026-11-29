@@ -25,6 +25,7 @@ jobs:
       contents: read
       pull-requests: write
       issues: write
+      id-token: write # 액션이 GitHub 앱 토큰을 받으려고 OIDC 토큰을 쓴다 (없으면 시작부터 실패)
     env:
       HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' }}
     steps:
