@@ -149,8 +149,8 @@ http://localhost:3000 에서 엽니다. 개발 서버는 Ctrl+C로 끄고, DB는
 
 | 종류 | 개수 | 결과 |
 |---|---|---|
-| 백엔드 단위 (검사기·교정·엔진·에이전트 루프·API 입력 검증) | 85 | 통과 |
-| 백엔드 통합 (API ↔ 실제 Postgres) | 18 | 통과 |
+| 백엔드 단위 (검사기·교정·엔진·에이전트 루프·API 입력 검증) | 89 | 통과 |
+| 백엔드 통합 (API ↔ 실제 Postgres) | 22 | 통과 |
 | 프론트엔드 컴포넌트 (jsdom) | 28 | 통과 |
 | E2E (실제 브라우저 + 개발 서버 + Postgres) | 20 | 통과 |
 
@@ -164,10 +164,10 @@ http://localhost:3000 에서 엽니다. 개발 서버는 Ctrl+C로 끄고, DB는
 | 팔레트 JSON 검증 | `palette.test.ts` | `FixStudio.test.tsx` 오류 표시·기본값 유지 | `e2e/fix.spec.ts` |
 | 이미지 입력 검증(형식·10MB·1536px·깨진 파일) | | `FixStudio.test.tsx` (10MB+1바이트 경계) | `e2e/fix.spec.ts` |
 | 공유 저장 입력 검증(이름 60자·256칸·팔레트 글자·스펙) | `src/share/validate.test.ts` (경계값 60/61자, 256/257칸) | | |
-| 공유 API 저장·조회 (201·400·404·413·429·503) | `src/app/api/shares/route.db.test.ts` | `ShareButton.test.tsx`, `SharedView.test.tsx` | `e2e/share.spec.ts` |
+| 공유 API 저장·조회 (201·400·404·413·429·503, 본문 200,000/200,001바이트 경계, IP 헤더 위조) | `src/app/api/shares/route.db.test.ts` | `ShareButton.test.tsx`, `SharedView.test.tsx` | `e2e/share.spec.ts` |
 | 저장소: 저장·조회·id 중복 없음·kind 제약 | `src/db/store.db.test.ts` | | |
-| 요청 제한(창 경계, 키별, 동시 요청 30개) | `store.db.test.ts`, `generate/route.db.test.ts` | | |
-| 게임 스펙 검증 | `src/game/spec.test.ts` | | |
+| 요청 제한(창 경계, 키별, 동시 요청 30개, 오래된 기록 정리) | `store.db.test.ts`, `generate/route.db.test.ts` | | |
+| 게임 스펙 검증 (`toString` 같은 내장 이름 거절 포함) | `src/game/spec.test.ts` | | |
 | 엔진 물리·점프 높이 | `src/game/engine.test.ts` | | `e2e/game.spec.ts` |
 | 플레이 검사(봇 생존율·넘을 수 있는 장애물) | `src/game/play.test.ts` | | `e2e/game.spec.ts` |
 | 에이전트 루프(떨어지면 이유를 주고 재시도, 최대 3번) | `src/agent/loop.test.ts` (고정 응답, LLM 안 부름) | `AgentStudio.test.tsx` 스트림·오류 | `e2e/agent.spec.ts` (API 가로챔) |
@@ -178,9 +178,9 @@ http://localhost:3000 에서 엽니다. 개발 서버는 Ctrl+C로 끄고, DB는
 
 | 범위 | 줄 | 분기 | 함수 |
 |---|---|---|---|
-| 백엔드 (`src/pixel`·`game`·`agent`·`share`·`db`·`app/api`) | 98.2% | 92.0% | 98.3% |
+| 백엔드 (`src/pixel`·`game`·`agent`·`share`·`db`·`app/api`) | 98.3% | 92.0% | 98.3% |
 | 프론트엔드 (`src/components`) | 47.5% | 42.1% | 44.0% |
-| 전체 | 82.5% | 77.3% | 81.9% |
+| 전체 | 82.9% | 77.6% | 82.1% |
 
 측정에서 뺀 것과 이유:
 
@@ -314,6 +314,15 @@ flowchart TD
 | [004](docs/개선기록/004-AI-그림-칸-크기가-흔들림.md) | 실제 ChatGPT 그림이 102×1254로 찌그러짐 | AI 그림은 칸이 12·13px로 흔들림 | 경계를 따라 자르기, 정사각 칸 대체 |
 | [005](docs/개선기록/005-요청-제한-동시성-결함-주입.md) | (결함 주입) 잠금을 빼자 한도 5에 12개 통과 | 세기와 기록이 두 문장 | 키별 advisory 잠금 |
 | [006](docs/개선기록/006-Suspense-컴포넌트-테스트가-멈춤.md) | 공유 화면 테스트 7개가 대체 화면에서 멈춤 | `use(promise)` 갱신이 act 밖에서 안 흐름 | `await act(...)`로 그림 |
+| [007](docs/개선기록/007-플레이-검사-테스트-시간-초과.md) | CI 커버리지 단계에서 플레이 검사 테스트 시간 초과, 브랜치 보호가 병합을 막음 | 봇 40판 시뮬레이션 × 2가 계측으로 느려짐 | 이 파일만 한도 30초 |
+
+### 코드 리뷰에서 고치기까지 (실제 사례)
+
+1. PR #6·#7을 병합한 뒤, 구현에 관여하지 않은 별도 에이전트에게 diff와 연결 코드를 리뷰시켰습니다.
+2. 지적 6개를 [PR #6 댓글](https://github.com/Dawit-lee/dotgongbang/pull/6#issuecomment-7258858441)과 Issue #9로 남겼습니다. 가장 중요한 것은 게임 이름에 `toString`을 넣으면 검증을 통과해 공유 화면이 깨지는 결함이었습니다.
+3. 지적마다 재현 테스트를 먼저 써서 11개가 실패하는 것을 확인한 뒤 고쳤습니다(PR #10).
+4. PR #10의 CI가 다른 이유(플레이 검사 시간 초과)로 실패했고, 브랜치 보호가 병합을 막았습니다.
+5. 실패 로그를 읽어 원인을 찾고, Issue #11과 PR #12로 고친 뒤 #10을 다시 돌려 병합했습니다(개선기록 007).
 
 결함 주입은 하나 더 했습니다. `SharedView`에서 id 이스케이프(`encodeURIComponent`)를 빼면 컴포넌트 테스트가 실패합니다.
 
@@ -325,6 +334,8 @@ flowchart TD
 | [#2](https://github.com/Dawit-lee/dotgongbang/issues/2) | 데이터 저장소: 공유 링크 | [#6](https://github.com/Dawit-lee/dotgongbang/pull/6) |
 | [#3](https://github.com/Dawit-lee/dotgongbang/issues/3) | 프론트 컴포넌트 테스트·커버리지 | [#7](https://github.com/Dawit-lee/dotgongbang/pull/7) |
 | [#4](https://github.com/Dawit-lee/dotgongbang/issues/4) | 구동 영상 (사람) | |
+| [#9](https://github.com/Dawit-lee/dotgongbang/issues/9) | 코드 리뷰 지적 6개 고치기 | [#10](https://github.com/Dawit-lee/dotgongbang/pull/10) |
+| [#11](https://github.com/Dawit-lee/dotgongbang/issues/11) | CI 시간 초과 | [#12](https://github.com/Dawit-lee/dotgongbang/pull/12) |
 
 Issue·PR 흐름은 2026-11-30부터 썼습니다. 그 전 작업(검사기·엔진·에이전트·교정)은 main에 바로 커밋했고, 기록은 커밋 메시지와 개선기록 001~004에 있습니다.
 
@@ -338,7 +349,8 @@ Issue·PR 흐름은 2026-11-30부터 썼습니다. 그 전 작업(검사기·엔
 
 ### CI 검증 결과
 
-- main의 최근 실행은 [Actions](https://github.com/Dawit-lee/dotgongbang/actions/workflows/ci.yml)에서 봅니다. PR #5·#6·#7은 모두 CI 통과 뒤 병합했습니다.
+- main의 최근 실행은 [Actions](https://github.com/Dawit-lee/dotgongbang/actions/workflows/ci.yml)에서 봅니다.
+- PR #5·#6·#7·#10·#12는 모두 CI 통과 뒤 병합했습니다. PR #10은 한 번 CI에 떨어져 병합이 막혔고, 원인을 고친 뒤 병합했습니다.
 
 ---
 
