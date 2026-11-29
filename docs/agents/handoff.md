@@ -174,3 +174,7 @@
 - 점수 73.7% → 76.0%. 살아남은 변이로 찾은 경계 테스트 추가(스펙·공유 검증·검사기). 남긴 변이 이유는 README.
 - 약 6분이라 CI에는 넣지 않음.
 - 다음: #14 PR 자동 리뷰 워크플로(저장소 Secret에 ANTHROPIC_API_KEY는 사람이 넣음).
+
+## 2026-11-30 · 심화: PR 자동 AI 리뷰 (#14, 브랜치 `ci/ai-review`)
+- `.github/workflows/ai-review.yml`: anthropics/claude-code-action@v1, 모델 claude-sonnet-5-5, 15분·20턴, PR마다 concurrency, 초안·no-ai-review·포크·키 없음이면 건너뜀, "높음"이면 needs-triage 라벨.
+- 남은 일(사람): 저장소 Settings → Secrets → Actions에 `ANTHROPIC_API_KEY` 넣기. 넣은 뒤 이 PR의 AI 리뷰 작업을 Re-run해서 댓글이 달리는지 확인.
