@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>도트공방 기획서</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
+<!-- 디자인: MiniMax DESIGN.md (VoltAgent/awesome-design-md) 토큰. 크루런 기획서와 같은 방식 -->
+<style>
+:root{
+  --ink:#0a0a0a; --charcoal:#222; --slate:#45515e; --steel:#5f5f5f; --stone:#8e8e93; --muted:#a8aab2;
+  --canvas:#fff; --surface:#f7f8fa; --surface-soft:#f2f3f5; --hairline:#e5e7eb; --hairline-soft:#eaecf0;
+  --blue:#1456f0; --blue-mid:#3b82f6; --blue-deep:#1d4ed8; --blue-200:#bfdbfe;
+  --coral:#ff5530; --magenta:#ea5ec1; --purple:#a855f7;
+  --ok-bg:#e8ffea; --ok:#1ba673;
+  --mono:"SF Mono",Menlo,Consolas,monospace;
+}
+@page{ size:A4; margin:16mm 14mm;
+  @bottom-left{ content:"도트공방 기획서 · AI 에이전트 웹 서비스 공모전"; font:500 7.5pt "Pretendard",sans-serif; color:#8e8e93; }
+  @bottom-right{ content:counter(page) " / " counter(pages); font:500 7.5pt "DM Sans",sans-serif; color:#8e8e93; }
+}
+@page cover{ margin:0; @bottom-left{content:none} @bottom-right{content:none} }
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#fff;color:var(--ink);
+  font-family:"DM Sans","Pretendard",-apple-system,sans-serif;font-size:10pt;line-height:1.7;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact}
+h1,h2,h3,h4{margin:0;letter-spacing:-.02em}
+p{margin:0}
+code,.mono{font-family:var(--mono);font-size:.86em}
+code{background:var(--surface-soft);border:1px solid var(--hairline);border-radius:4px;padding:0 4px}
+ul{margin:0;padding:0;list-style:none}
+ul.dash li{padding-left:11px;position:relative;margin:1px 0}
+ul.dash li::before{content:"–";position:absolute;left:0;color:var(--muted)}
+
+/* 표지 */
+.cover{page:cover;width:210mm;height:297mm;padding:16mm 15mm 14mm;display:flex;flex-direction:column;break-after:page}
+.topbar{display:flex;justify-content:space-between;align-items:center}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15pt}
+.brand i{display:inline-block;width:20px;height:20px;background:#0a0a0a;position:relative}
+.brand i::after{content:"";position:absolute;left:7px;top:7px;width:6px;height:6px;background:#fff}
+.chip{border:1px solid var(--hairline);border-radius:999px;padding:5px 12px;font-size:8.5pt;font-weight:600;color:var(--charcoal)}
+.hero{margin-top:12mm;height:168mm;border-radius:32px;position:relative;overflow:hidden;color:#fff;padding:14mm 13mm;
+  background:radial-gradient(110% 80% at 100% 0%,#ff8a4a 0%,rgba(255,138,74,0) 50%),linear-gradient(150deg,#ff5530 0%,#ea5ec1 60%,#a855f7 100%)}
+.hero .grid-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.13) 1px,transparent 1px);background-size:6mm 6mm}
+.hero .sprite{position:absolute;right:12mm;bottom:12mm;width:64mm;height:64mm;background:rgba(255,255,255,.92);border-radius:24px;padding:5mm}
+.hero .sprite svg{width:100%;height:100%;display:block}
+.hero .tags{display:flex;gap:8px;position:relative}
+.hero .tags span{background:rgba(255,255,255,.2);border-radius:999px;padding:5px 12px;font-size:8.5pt;font-weight:600}
+.hero h1{position:relative;font-family:"Pretendard";font-weight:800;font-size:84pt;line-height:1;margin-top:24mm;letter-spacing:-.04em}
+.hero .en{position:relative;font-size:26pt;font-weight:500;opacity:.88;margin-top:4mm;letter-spacing:.02em}
+.hero .lead{position:relative;margin-top:9mm;font-size:12.5pt;line-height:1.7;max-width:88mm}
+.who{margin-top:10mm;display:flex;align-items:center;gap:6mm}
+.who .label{font-size:8pt;color:var(--stone);font-weight:600;letter-spacing:.06em}
+.who h2{font-size:20pt;margin-top:1mm}
+.meta{margin-top:auto;border-top:1px solid var(--hairline);display:grid;grid-template-columns:1fr 1fr 1fr 1.3fr;padding-top:7mm}
+.meta div{padding-right:6mm}
+.meta div+div{border-left:1px solid var(--hairline);padding-left:6mm}
+.meta small{display:block;color:var(--stone);font-size:8pt;font-weight:600}
+.meta b{font-size:13pt;font-weight:600}
+.meta .mono{font-size:9pt;font-weight:600}
+
+/* 목차 */
+.toc{break-after:page}
+.toc h1{font-size:40pt;font-family:"Pretendard";font-weight:800;line-height:1.2;margin-top:3mm}
+.toc .sub{color:var(--stone);font-size:15pt;margin-bottom:6mm}
+.toc-row{display:grid;grid-template-columns:20mm 1fr;border-top:1px solid var(--hairline);padding:4mm 0}
+.toc-row .no{color:var(--coral);font-size:20pt;font-weight:600}
+.toc-row .t{display:flex;align-items:center;gap:6px;font-weight:700;font-size:13.5pt;line-height:1.35}
+.toc-row ul{margin-top:1.5mm;color:var(--slate);font-size:9.5pt;line-height:1.55}
+
+/* 장 */
+.chapter{break-before:page}
+.kicker{color:var(--coral);font-size:20pt;font-weight:600;line-height:1.1}
+.chapter>h1{font-family:"Pretendard";font-weight:800;font-size:30pt;line-height:1.2;margin:1mm 0 5mm;padding-bottom:5mm;border-bottom:1px solid var(--hairline)}
+h2.sec{font-size:15pt;margin:7mm 0 3.5mm;font-weight:700;line-height:1.3}
+h2.sec span{color:var(--stone);font-weight:500;margin-right:4px}
+.lead2{color:var(--slate);margin-bottom:3mm;line-height:1.75}
+.card{background:var(--surface);border-radius:16px;padding:4.5mm 5mm;break-inside:avoid}
+.card.dark{background:#0a0a0a;color:#fff}
+.card.line{background:#fff;border:1px solid var(--hairline)}
+.card h4{font-size:11pt;line-height:1.35;margin-bottom:1.5mm}
+.card p,.card li{color:var(--slate);font-size:9.3pt}
+.card.dark p,.card.dark li{color:#e5e5e5}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:3.5mm}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm}
+
+/* 강조 카드 (MiniMax product-card) */
+.accents{display:grid;grid-template-columns:1fr 1fr;gap:3.5mm}
+.acard{border-radius:32px;padding:5mm 6mm;color:#fff;break-inside:avoid}
+.acard.coral{background:linear-gradient(135deg,#ff5530,#ff7a4d)}
+.acard.magenta{background:linear-gradient(135deg,#ea5ec1,#f283d1)}
+.acard.blue{background:linear-gradient(135deg,#1456f0,#3b82f6)}
+.acard.purple{background:linear-gradient(135deg,#a855f7,#c084fc)}
+.acard .eyebrow{display:flex;justify-content:space-between;align-items:center;font-size:8.5pt;font-weight:600}
+.acard .eyebrow span{background:rgba(255,255,255,.22);border-radius:999px;padding:2px 10px}
+.acard h3{font-family:"Pretendard";font-size:15pt;font-weight:800;margin:2mm 0 1.5mm;letter-spacing:-.02em;line-height:1.3}
+.acard li{color:#fff;font-size:9pt}
+.acard ul.dash li::before{color:rgba(255,255,255,.7)}
+
+/* 숫자 줄 */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--hairline);border-bottom:1px solid var(--hairline);margin:4mm 0 0;break-inside:avoid}
+.stats div{padding:4mm 3mm}
+.stats div+div{border-left:1px solid var(--hairline);padding-left:5mm}
+.stats b{display:block;font-size:26pt;font-weight:600;letter-spacing:-.03em;line-height:1.1}
+.stats small{color:var(--steel);font-size:8.5pt}
+
+/* 표 */
+table{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--hairline);border-radius:14px;overflow:hidden;font-size:8.9pt;line-height:1.55;break-inside:auto}
+th{background:var(--surface);text-align:left;font-weight:600;color:var(--steel);padding:2.6mm 3mm;font-size:8.3pt}
+td{padding:2.5mm 3mm;border-top:1px solid var(--hairline-soft);vertical-align:top;color:var(--charcoal)}
+tr{break-inside:avoid}
+td b{color:var(--ink)}
+thead{display:table-header-group}
+.st{display:inline-block;font-size:7.5pt;font-weight:700;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.st.done{background:#0a0a0a;color:#fff}
+.st.todo{border:1px solid var(--muted);color:var(--steel)}
+.st.warn{background:#fff1dc;color:#c26a00}
+.st.fail{background:#ffe8e8;color:#d93a3a}
+.note{font-size:8.3pt;line-height:1.6;color:var(--stone);margin-top:2mm}
+
+/* 위에서 아래로 흐름 */
+.flowv{display:flex;flex-direction:column;align-items:stretch;gap:0;break-inside:avoid}
+.fstep{display:grid;grid-template-columns:9mm 1fr 52mm;gap:4mm;align-items:center;border:1px solid var(--hairline);border-radius:16px;padding:3mm 4mm;background:#fff}
+.fstep .n{width:7mm;height:7mm;border-radius:50%;background:#0a0a0a;color:#fff;font-weight:700;font-size:9pt;display:flex;align-items:center;justify-content:center}
+.fstep h4{font-size:10.5pt}
+.fstep p{font-size:8.6pt;color:var(--slate)}
+.fstep .side{font-size:8.3pt;color:var(--steel)}
+.fstep.check{background:var(--surface)}
+.fstep.check .side{color:#d93a3a}
+.fstep.done{background:#0a0a0a;color:#fff;border-color:#0a0a0a}
+.fstep.done p,.fstep.done .side{color:#ccc}
+.fstep.done .n{background:#fff;color:#0a0a0a}
+.down{text-align:center;color:var(--muted);font-size:10pt;line-height:1;padding:1.2mm 0}
+
+/* 격자 코드 ↔ 그림 */
+.gridpair{display:grid;grid-template-columns:1fr 46mm;gap:4mm;align-items:stretch;break-inside:avoid}
+.gridpair pre{margin:0;background:#0a0a0a;color:#e5e5e5;border-radius:16px;padding:4mm 5mm;font-family:var(--mono);font-size:9pt;line-height:1.35;letter-spacing:.12em}
+.gridpair .pic{background:var(--surface);border-radius:16px;display:flex;align-items:center;justify-content:center;padding:5mm}
+.gridpair .pic svg{width:100%;height:auto;display:block}
+
+/* 범위 */
+.scope{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm}
+.scope .col{border-radius:18px;padding:4.5mm;border:1px solid var(--hairline);break-inside:avoid}
+.scope .col.must{background:#0a0a0a;color:#fff;border-color:#0a0a0a}
+.scope .col.wont{background:var(--surface);border-color:var(--surface)}
+.scope h4{display:flex;justify-content:space-between;align-items:center;font-size:12.5pt;margin-bottom:2.5mm}
+.scope h4 i{font-style:normal;font-size:7.5pt;border:1px solid currentColor;border-radius:999px;padding:1px 7px}
+.scope li{font-size:9pt;margin:2px 0}
+.scope .col.must li{color:#eee}
+.scope .col.wont li{color:var(--steel)}
+
+/* 일정 */
+.timeline{display:grid;grid-template-columns:repeat(5,1fr);gap:2mm}
+.timeline div{background:var(--surface);border-radius:12px;padding:3mm;break-inside:avoid;min-height:24mm}
+.timeline b{display:block;font-size:9.5pt}
+.timeline small{color:var(--slate);font-size:8.2pt;line-height:1.45;display:block;margin-top:1mm}
+.timeline div.hi{background:#0a0a0a;color:#fff}.timeline div.hi small{color:#ccc}
+.timeline div.end{background:linear-gradient(135deg,#ff5530,#ea5ec1);color:#fff}.timeline div.end small{color:#fff}
+
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chips span{border:1px solid var(--hairline);border-radius:999px;padding:2px 10px;font-size:8.5pt;background:#fff}
+.endcard{background:#0a0a0a;color:#fff;border-radius:20px;padding:7mm;margin-top:8mm;break-inside:avoid}
+.endcard .brand{color:#fff}.endcard .brand i{background:#fff}.endcard .brand i::after{background:#0a0a0a}
+.endcard p{color:#bbb;font-size:9.5pt;margin-top:2mm}
+.keep{break-inside:avoid}
+</style>
+</head>
+<body>
+
+<!-- 표지 -->
+<section class="cover">
+  <div class="topbar">
+    <div class="brand"><i></i>도트공방</div>
+    <div class="chip">공모전 기획서 · 초안</div>
+  </div>
+  <div class="hero">
+    <div class="grid-bg"></div>
+    <div class="tags"><span>AI 에이전트</span><span>픽셀아트 게임</span><span>자기 검증</span></div>
+    <h1>도트공방</h1>
+    <div class="en">DOT GONGBANG</div>
+    <p class="lead">글로 적은 게임을 픽셀아트 게임으로.<br>규칙에 맞을 때까지<br>에이전트가 스스로 검사하고 고친다.</p>
+    <div class="sprite"><svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="5" y="1" width="1" height="1" fill="#1a1423"/><rect x="6" y="1" width="1" height="1" fill="#1a1423"/><rect x="7" y="1" width="1" height="1" fill="#1a1423"/><rect x="8" y="1" width="1" height="1" fill="#1a1423"/><rect x="9" y="1" width="1" height="1" fill="#1a1423"/><rect x="10" y="1" width="1" height="1" fill="#1a1423"/><rect x="4" y="2" width="1" height="1" fill="#1a1423"/><rect x="5" y="2" width="1" height="1" fill="#6b4a33"/><rect x="6" y="2" width="1" height="1" fill="#6b4a33"/><rect x="7" y="2" width="1" height="1" fill="#6b4a33"/><rect x="8" y="2" width="1" height="1" fill="#6b4a33"/><rect x="9" y="2" width="1" height="1" fill="#6b4a33"/><rect x="10" y="2" width="1" height="1" fill="#45301f"/><rect x="11" y="2" width="1" height="1" fill="#1a1423"/><rect x="4" y="3" width="1" height="1" fill="#1a1423"/><rect x="5" y="3" width="1" height="1" fill="#6b4a33"/><rect x="6" y="3" width="1" height="1" fill="#f2c6a0"/><rect x="7" y="3" width="1" height="1" fill="#f2c6a0"/><rect x="8" y="3" width="1" height="1" fill="#f2c6a0"/><rect x="9" y="3" width="1" height="1" fill="#f2c6a0"/><rect x="10" y="3" width="1" height="1" fill="#45301f"/><rect x="11" y="3" width="1" height="1" fill="#1a1423"/><rect x="4" y="4" width="1" height="1" fill="#1a1423"/><rect x="5" y="4" width="1" height="1" fill="#f2c6a0"/><rect x="6" y="4" width="1" height="1" fill="#1a1423"/><rect x="7" y="4" width="1" height="1" fill="#f2c6a0"/><rect x="8" y="4" width="1" height="1" fill="#f2c6a0"/><rect x="9" y="4" width="1" height="1" fill="#1a1423"/><rect x="10" y="4" width="1" height="1" fill="#d9966b"/><rect x="11" y="4" width="1" height="1" fill="#1a1423"/><rect x="4" y="5" width="1" height="1" fill="#1a1423"/><rect x="5" y="5" width="1" height="1" fill="#f2c6a0"/><rect x="6" y="5" width="1" height="1" fill="#f2c6a0"/><rect x="7" y="5" width="1" height="1" fill="#f2c6a0"/><rect x="8" y="5" width="1" height="1" fill="#f2c6a0"/><rect x="9" y="5" width="1" height="1" fill="#f2c6a0"/><rect x="10" y="5" width="1" height="1" fill="#d9966b"/><rect x="11" y="5" width="1" height="1" fill="#1a1423"/><rect x="5" y="6" width="1" height="1" fill="#1a1423"/><rect x="6" y="6" width="1" height="1" fill="#d9966b"/><rect x="7" y="6" width="1" height="1" fill="#d9966b"/><rect x="8" y="6" width="1" height="1" fill="#d9966b"/><rect x="9" y="6" width="1" height="1" fill="#d9966b"/><rect x="10" y="6" width="1" height="1" fill="#1a1423"/><rect x="4" y="7" width="1" height="1" fill="#1a1423"/><rect x="5" y="7" width="1" height="1" fill="#4f7cc9"/><rect x="6" y="7" width="1" height="1" fill="#4f7cc9"/><rect x="7" y="7" width="1" height="1" fill="#4f7cc9"/><rect x="8" y="7" width="1" height="1" fill="#4f7cc9"/><rect x="9" y="7" width="1" height="1" fill="#4f7cc9"/><rect x="10" y="7" width="1" height="1" fill="#2f4c8a"/><rect x="11" y="7" width="1" height="1" fill="#1a1423"/><rect x="3" y="8" width="1" height="1" fill="#1a1423"/><rect x="4" y="8" width="1" height="1" fill="#f2c6a0"/><rect x="5" y="8" width="1" height="1" fill="#4f7cc9"/><rect x="6" y="8" width="1" height="1" fill="#4f7cc9"/><rect x="7" y="8" width="1" height="1" fill="#4f7cc9"/><rect x="8" y="8" width="1" height="1" fill="#4f7cc9"/><rect x="9" y="8" width="1" height="1" fill="#4f7cc9"/><rect x="10" y="8" width="1" height="1" fill="#2f4c8a"/><rect x="11" y="8" width="1" height="1" fill="#d9966b"/><rect x="12" y="8" width="1" height="1" fill="#1a1423"/><rect x="3" y="9" width="1" height="1" fill="#1a1423"/><rect x="4" y="9" width="1" height="1" fill="#f2c6a0"/><rect x="5" y="9" width="1" height="1" fill="#4f7cc9"/><rect x="6" y="9" width="1" height="1" fill="#4f7cc9"/><rect x="7" y="9" width="1" height="1" fill="#4f7cc9"/><rect x="8" y="9" width="1" height="1" fill="#4f7cc9"/><rect x="9" y="9" width="1" height="1" fill="#2f4c8a"/><rect x="10" y="9" width="1" height="1" fill="#2f4c8a"/><rect x="11" y="9" width="1" height="1" fill="#d9966b"/><rect x="12" y="9" width="1" height="1" fill="#1a1423"/><rect x="4" y="10" width="1" height="1" fill="#1a1423"/><rect x="5" y="10" width="1" height="1" fill="#4f7cc9"/><rect x="6" y="10" width="1" height="1" fill="#4f7cc9"/><rect x="7" y="10" width="1" height="1" fill="#4f7cc9"/><rect x="8" y="10" width="1" height="1" fill="#4f7cc9"/><rect x="9" y="10" width="1" height="1" fill="#2f4c8a"/><rect x="10" y="10" width="1" height="1" fill="#2f4c8a"/><rect x="11" y="10" width="1" height="1" fill="#1a1423"/><rect x="4" y="11" width="1" height="1" fill="#1a1423"/><rect x="5" y="11" width="1" height="1" fill="#45301f"/><rect x="6" y="11" width="1" height="1" fill="#45301f"/><rect x="7" y="11" width="1" height="1" fill="#6b4a33"/><rect x="8" y="11" width="1" height="1" fill="#6b4a33"/><rect x="9" y="11" width="1" height="1" fill="#45301f"/><rect x="10" y="11" width="1" height="1" fill="#45301f"/><rect x="11" y="11" width="1" height="1" fill="#1a1423"/><rect x="4" y="12" width="1" height="1" fill="#1a1423"/><rect x="5" y="12" width="1" height="1" fill="#6b4a33"/><rect x="6" y="12" width="1" height="1" fill="#45301f"/><rect x="7" y="12" width="1" height="1" fill="#1a1423"/><rect x="9" y="12" width="1" height="1" fill="#1a1423"/><rect x="10" y="12" width="1" height="1" fill="#6b4a33"/><rect x="11" y="12" width="1" height="1" fill="#45301f"/><rect x="12" y="12" width="1" height="1" fill="#1a1423"/><rect x="4" y="13" width="1" height="1" fill="#1a1423"/><rect x="5" y="13" width="1" height="1" fill="#6b4a33"/><rect x="6" y="13" width="1" height="1" fill="#45301f"/><rect x="7" y="13" width="1" height="1" fill="#1a1423"/><rect x="9" y="13" width="1" height="1" fill="#1a1423"/><rect x="10" y="13" width="1" height="1" fill="#6b4a33"/><rect x="11" y="13" width="1" height="1" fill="#45301f"/><rect x="12" y="13" width="1" height="1" fill="#1a1423"/><rect x="3" y="14" width="1" height="1" fill="#1a1423"/><rect x="4" y="14" width="1" height="1" fill="#1a1423"/><rect x="5" y="14" width="1" height="1" fill="#1a1423"/><rect x="6" y="14" width="1" height="1" fill="#1a1423"/><rect x="7" y="14" width="1" height="1" fill="#1a1423"/><rect x="9" y="14" width="1" height="1" fill="#1a1423"/><rect x="10" y="14" width="1" height="1" fill="#1a1423"/><rect x="11" y="14" width="1" height="1" fill="#1a1423"/><rect x="12" y="14" width="1" height="1" fill="#1a1423"/><rect x="13" y="14" width="1" height="1" fill="#1a1423"/></svg></div>
+  </div>
+  <div class="who">
+    <div>
+      <div class="label">PROJECT</div>
+      <h2>AI 에이전트 활용 자유 주제 웹 서비스 공모전</h2>
+    </div>
+  </div>
+  <div class="meta">
+    <div><small>개발 시작</small><b>2026. 11. 25</b></div>
+    <div><small>기획서 초안</small><b>2026. 11. 29</b></div>
+    <div><small>제출 마감</small><b>2026. 12. 09</b></div>
+    <div><small>Git 저장소</small><span class="mono">Dawit-lee/dotgongbang</span></div>
+  </div>
+</section>
+
+<!-- 목차 -->
+<section class="toc">
+  <h1>목차</h1>
+  <div class="sub">Contents</div>
+  <div class="toc-row"><div class="no">01</div><div><div class="t">서비스 개요</div><ul><li>한 줄 소개 · 왜 이 주제인가 · 핵심 네 가지</li></ul></div></div>
+  <div class="toc-row"><div class="no">02</div><div><div class="t">가져온 기준</div><ul><li>게임 프로젝트 여섯 개와 참고 영상에서 뽑은 규칙</li></ul></div></div>
+  <div class="toc-row"><div class="no">03</div><div><div class="t">핵심 설계</div><ul><li>데이터만 만드는 에이전트 · 격자 코드 · 에이전트 흐름</li></ul></div></div>
+  <div class="toc-row"><div class="no">04</div><div><div class="t">검사 규칙</div><ul><li>① 그림 한 장 · ② 애니메이션 · ③ 플레이</li></ul></div></div>
+  <div class="toc-row"><div class="no">05</div><div><div class="t">범위와 기술</div><ul><li>만드는 것 · 안 만드는 것 · 기술 스택</li></ul></div></div>
+  <div class="toc-row"><div class="no">06</div><div><div class="t">에이전트 개발 환경</div><ul><li>같은 검사기를 쓰는 두 에이전트 · 개선 기록</li></ul></div></div>
+  <div class="toc-row"><div class="no">07</div><div><div class="t">일정과 위험</div><ul><li>10일 일정 · 위험과 대응 · 정할 것</li></ul></div></div>
+</section>
+
+<!-- 01 -->
+<section class="chapter">
+  <div class="kicker">01</div>
+  <h1>서비스 개요</h1>
+
+  <h2 class="sec"><span>1.1</span>한 줄 소개</h2>
+  <div class="card dark">
+    <p style="font-size:12pt;line-height:1.75;color:#fff">"점프해서 박쥐를 피하는 동굴 러너"라고 적으면 에이전트가 픽셀아트와 게임을 만든다.<br>
+    정해진 픽셀아트 규칙과 플레이 검사를 통과할 때까지 에이전트가 스스로 고친다.<br>
+    통과한 게임은 브라우저에서 바로 플레이한다.</p>
+  </div>
+
+  <h2 class="sec"><span>1.2</span>왜 이 주제인가</h2>
+  <p class="lead2">공모전은 AI 에이전트가 스스로 작업하고 검증하는 개발 환경을 평가한다.<br>
+  이 서비스는 그 구조를 개발 방식과 서비스 기능 양쪽에서 보여 준다.<br>
+  픽셀아트 규칙은 이미 내 게임 프로젝트에서 숫자로 정리해 두었다.<br>
+  규칙이 숫자라서 사람 눈 대신 코드가 합격과 불합격을 판정할 수 있다.</p>
+
+  <div class="stats">
+    <div><b>6</b><small>규칙을 가져온 게임 프로젝트</small></div>
+    <div><b>3겹</b><small>그림 · 애니메이션 · 플레이 검사</small></div>
+    <div><b>3회</b><small>검사 실패 시 최대 재시도</small></div>
+    <div><b>10일</b><small>남은 개발 기간 (11/30~12/9)</small></div>
+  </div>
+
+  <h2 class="sec"><span>1.3</span>핵심 네 가지</h2>
+  <div class="accents">
+    <div class="acard coral">
+      <div class="eyebrow">규칙 <span>RULES</span></div>
+      <h3>픽셀아트 규칙을<br>숫자로 판정</h3>
+      <ul class="dash"><li>외곽선 비율, 단색 덩어리, 발 기준선 0px</li><li>사람 눈 대신 검사기가 판정한다</li></ul>
+    </div>
+    <div class="acard magenta">
+      <div class="eyebrow">생성 <span>DATA ONLY</span></div>
+      <h3>코드가 아니라<br>데이터를 만든다</h3>
+      <ul class="dash"><li>그림은 격자 코드, 게임은 스펙 JSON</li><li>생성된 코드를 실행하지 않아 안전하다</li></ul>
+    </div>
+    <div class="acard blue">
+      <div class="eyebrow">검증 <span>SELF-CHECK</span></div>
+      <h3>통과할 때까지<br>스스로 고친다</h3>
+      <ul class="dash"><li>실패하면 어느 칸, 몇 px인지 돌려준다</li><li>검사 기록이 화면에 그대로 보인다</li></ul>
+    </div>
+    <div class="acard purple">
+      <div class="eyebrow">개발 <span>SAME CHECKER</span></div>
+      <h3>개발 에이전트도<br>같은 검사기를 쓴다</h3>
+      <ul class="dash"><li><code style="background:rgba(255,255,255,.2);border:0;color:#fff">pnpm check:art</code> 하나로 둘 다 검사</li><li>실패 → 원인 → 수정 → 통과를 기록한다</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 02 -->
+<section class="chapter">
+  <div class="kicker">02</div>
+  <h1>가져온 기준</h1>
+  <p class="lead2">게임을 만들며 쌓은 규칙과 검증 방식을 그대로 가져온다.<br>
+  처음 정하는 규칙이 아니라 실제 작업에서 쓰고 고친 규칙이다.</p>
+
+  <table>
+    <thead><tr><th style="width:30mm">프로젝트</th><th>가져올 것</th><th style="width:44mm">근거 문서</th></tr></thead>
+    <tbody>
+      <tr><td><b>인생싸움</b></td><td>그림체 규칙, 격자 코드와 공용 팔레트, 프레임 일관성 수치, 픽셀 검사기</td><td>그림체 통일 규칙, 픽셀애니 일관성 가이드, <code>pixel_check</code></td></tr>
+      <tr><td><b>OnyxRift</b></td><td>스프라이트당 16색 이하, 외곽선 밝기, 왼쪽 위 빛 방향</td><td>아트 스타일 기준표</td></tr>
+      <tr><td><b>MOlG</b></td><td>픽셀아트 6규칙(더블 픽셀, 재기, 선택적 외곽선, 디더링 등)<br>"필터를 씌워도 픽셀아트가 되지 않는다"는 교훈</td><td>아트 방향 참고 메모</td></tr>
+      <tr><td><b>염</b></td><td>6규칙을 게임에 적용한 정리<br>몸과 머리를 조립하는 방식은 두 번 거절됐다는 교훈</td><td>픽셀아트 자료</td></tr>
+      <tr><td><b>EFSCPs</b></td><td>규칙 유형 표: 새 괴물은 정해진 유형 중 하나만 고른다<br>→ 에이전트가 데이터만 고르는 구조의 선례</td><td><code>game.js</code> RULES</td></tr>
+      <tr><td><b>For The King 3</b></td><td>결정적 rand 주입, 봇 N판 승률로 난이도 판정<br>에러 출력이 있으면 실패, 질문 → 스펙 → 티켓 작업 순서</td><td>확인하는 법, 일하는 순서</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="sec"><span>2.1</span>참고 영상</h2>
+  <table>
+    <thead><tr><th style="width:62mm">영상</th><th>가져온 내용</th></tr></thead>
+    <tbody>
+      <tr><td>테르릉, 「최신 모델들로 AI 게임개발을 해봤습니다」</td><td>기준선 가이드, 방향 시트, 시작·끝 프레임 고정, 약 3번 다시 뽑고 고르기</td></tr>
+      <tr><td>쇼츠, "AI 픽셀 아트는 격자가 안 맞고 색이 수만 개"</td><td>한 칸 = 한 색, 정해진 팔레트만 쓰기</td></tr>
+      <tr><td>저세상개발자, 「게임 속 픽셀 아트에 숨겨져 있는 규칙들」</td><td>색 제한, 더블 픽셀, 재기, 서브픽셀, 선택적 외곽선, 디더링</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 03 -->
+<section class="chapter">
+  <div class="kicker">03</div>
+  <h1>핵심 설계</h1>
+
+  <h2 class="sec"><span>3.1</span>에이전트는 데이터만 만든다</h2>
+  <div class="grid2">
+    <div class="card line"><h4>그림 → 격자 코드</h4><p>팔레트 글자 한 개가 픽셀 한 칸이다.<br>투명은 <code>.</code>으로 쓴다.<br>텍스트라서 LLM이 바로 쓰고, 색과 격자가 처음부터 정확하다.</p></div>
+    <div class="card line"><h4>게임 → 스펙 JSON</h4><p>장르 유형, 수치(속도·중력·점프력), 등장물, 스프라이트를 담는다.<br>엔진은 미리 만들어 두고 에이전트는 값만 채운다.</p></div>
+  </div>
+  <div class="grid3" style="margin-top:3mm">
+    <div class="card"><h4>안전하다</h4><p>생성된 JS를 실행하지 않는다.<br>샌드박스 문제가 없다.</p></div>
+    <div class="card"><h4>테스트하기 쉽다</h4><p>데이터는 스키마로 검증한다.<br>엔진은 결정적이다.</p></div>
+    <div class="card"><h4>이미지 모델이 필요 없다</h4><p>필터로는 픽셀아트가 안 된다.<br>처음부터 칸 단위로 그린다.</p></div>
+  </div>
+
+  <h2 class="sec"><span>3.2</span>격자 코드와 그려진 결과</h2>
+  <div class="gridpair">
+<pre>; 합격 예시: 16×16 주인공 정지 프레임
+................
+.....KKKKKK.....
+....KNNNNNnK....
+....KNSSSSnK....
+....KSKSSKsK....
+....KSSSSSsK....
+.....KssssK.....
+....KBBBBBbK....
+...KSBBBBBbsK...
+...KSBBBBbbsK...
+....KBBBBbbK....
+....KnnNNnnK....
+....KNnK.KNnK...
+....KNnK.KNnK...
+...KKKKK.KKKKK..
+................</pre>
+    <div class="pic"><svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="5" y="1" width="1" height="1" fill="#1a1423"/><rect x="6" y="1" width="1" height="1" fill="#1a1423"/><rect x="7" y="1" width="1" height="1" fill="#1a1423"/><rect x="8" y="1" width="1" height="1" fill="#1a1423"/><rect x="9" y="1" width="1" height="1" fill="#1a1423"/><rect x="10" y="1" width="1" height="1" fill="#1a1423"/><rect x="4" y="2" width="1" height="1" fill="#1a1423"/><rect x="5" y="2" width="1" height="1" fill="#6b4a33"/><rect x="6" y="2" width="1" height="1" fill="#6b4a33"/><rect x="7" y="2" width="1" height="1" fill="#6b4a33"/><rect x="8" y="2" width="1" height="1" fill="#6b4a33"/><rect x="9" y="2" width="1" height="1" fill="#6b4a33"/><rect x="10" y="2" width="1" height="1" fill="#45301f"/><rect x="11" y="2" width="1" height="1" fill="#1a1423"/><rect x="4" y="3" width="1" height="1" fill="#1a1423"/><rect x="5" y="3" width="1" height="1" fill="#6b4a33"/><rect x="6" y="3" width="1" height="1" fill="#f2c6a0"/><rect x="7" y="3" width="1" height="1" fill="#f2c6a0"/><rect x="8" y="3" width="1" height="1" fill="#f2c6a0"/><rect x="9" y="3" width="1" height="1" fill="#f2c6a0"/><rect x="10" y="3" width="1" height="1" fill="#45301f"/><rect x="11" y="3" width="1" height="1" fill="#1a1423"/><rect x="4" y="4" width="1" height="1" fill="#1a1423"/><rect x="5" y="4" width="1" height="1" fill="#f2c6a0"/><rect x="6" y="4" width="1" height="1" fill="#1a1423"/><rect x="7" y="4" width="1" height="1" fill="#f2c6a0"/><rect x="8" y="4" width="1" height="1" fill="#f2c6a0"/><rect x="9" y="4" width="1" height="1" fill="#1a1423"/><rect x="10" y="4" width="1" height="1" fill="#d9966b"/><rect x="11" y="4" width="1" height="1" fill="#1a1423"/><rect x="4" y="5" width="1" height="1" fill="#1a1423"/><rect x="5" y="5" width="1" height="1" fill="#f2c6a0"/><rect x="6" y="5" width="1" height="1" fill="#f2c6a0"/><rect x="7" y="5" width="1" height="1" fill="#f2c6a0"/><rect x="8" y="5" width="1" height="1" fill="#f2c6a0"/><rect x="9" y="5" width="1" height="1" fill="#f2c6a0"/><rect x="10" y="5" width="1" height="1" fill="#d9966b"/><rect x="11" y="5" width="1" height="1" fill="#1a1423"/><rect x="5" y="6" width="1" height="1" fill="#1a1423"/><rect x="6" y="6" width="1" height="1" fill="#d9966b"/><rect x="7" y="6" width="1" height="1" fill="#d9966b"/><rect x="8" y="6" width="1" height="1" fill="#d9966b"/><rect x="9" y="6" width="1" height="1" fill="#d9966b"/><rect x="10" y="6" width="1" height="1" fill="#1a1423"/><rect x="4" y="7" width="1" height="1" fill="#1a1423"/><rect x="5" y="7" width="1" height="1" fill="#4f7cc9"/><rect x="6" y="7" width="1" height="1" fill="#4f7cc9"/><rect x="7" y="7" width="1" height="1" fill="#4f7cc9"/><rect x="8" y="7" width="1" height="1" fill="#4f7cc9"/><rect x="9" y="7" width="1" height="1" fill="#4f7cc9"/><rect x="10" y="7" width="1" height="1" fill="#2f4c8a"/><rect x="11" y="7" width="1" height="1" fill="#1a1423"/><rect x="3" y="8" width="1" height="1" fill="#1a1423"/><rect x="4" y="8" width="1" height="1" fill="#f2c6a0"/><rect x="5" y="8" width="1" height="1" fill="#4f7cc9"/><rect x="6" y="8" width="1" height="1" fill="#4f7cc9"/><rect x="7" y="8" width="1" height="1" fill="#4f7cc9"/><rect x="8" y="8" width="1" height="1" fill="#4f7cc9"/><rect x="9" y="8" width="1" height="1" fill="#4f7cc9"/><rect x="10" y="8" width="1" height="1" fill="#2f4c8a"/><rect x="11" y="8" width="1" height="1" fill="#d9966b"/><rect x="12" y="8" width="1" height="1" fill="#1a1423"/><rect x="3" y="9" width="1" height="1" fill="#1a1423"/><rect x="4" y="9" width="1" height="1" fill="#f2c6a0"/><rect x="5" y="9" width="1" height="1" fill="#4f7cc9"/><rect x="6" y="9" width="1" height="1" fill="#4f7cc9"/><rect x="7" y="9" width="1" height="1" fill="#4f7cc9"/><rect x="8" y="9" width="1" height="1" fill="#4f7cc9"/><rect x="9" y="9" width="1" height="1" fill="#2f4c8a"/><rect x="10" y="9" width="1" height="1" fill="#2f4c8a"/><rect x="11" y="9" width="1" height="1" fill="#d9966b"/><rect x="12" y="9" width="1" height="1" fill="#1a1423"/><rect x="4" y="10" width="1" height="1" fill="#1a1423"/><rect x="5" y="10" width="1" height="1" fill="#4f7cc9"/><rect x="6" y="10" width="1" height="1" fill="#4f7cc9"/><rect x="7" y="10" width="1" height="1" fill="#4f7cc9"/><rect x="8" y="10" width="1" height="1" fill="#4f7cc9"/><rect x="9" y="10" width="1" height="1" fill="#2f4c8a"/><rect x="10" y="10" width="1" height="1" fill="#2f4c8a"/><rect x="11" y="10" width="1" height="1" fill="#1a1423"/><rect x="4" y="11" width="1" height="1" fill="#1a1423"/><rect x="5" y="11" width="1" height="1" fill="#45301f"/><rect x="6" y="11" width="1" height="1" fill="#45301f"/><rect x="7" y="11" width="1" height="1" fill="#6b4a33"/><rect x="8" y="11" width="1" height="1" fill="#6b4a33"/><rect x="9" y="11" width="1" height="1" fill="#45301f"/><rect x="10" y="11" width="1" height="1" fill="#45301f"/><rect x="11" y="11" width="1" height="1" fill="#1a1423"/><rect x="4" y="12" width="1" height="1" fill="#1a1423"/><rect x="5" y="12" width="1" height="1" fill="#6b4a33"/><rect x="6" y="12" width="1" height="1" fill="#45301f"/><rect x="7" y="12" width="1" height="1" fill="#1a1423"/><rect x="9" y="12" width="1" height="1" fill="#1a1423"/><rect x="10" y="12" width="1" height="1" fill="#6b4a33"/><rect x="11" y="12" width="1" height="1" fill="#45301f"/><rect x="12" y="12" width="1" height="1" fill="#1a1423"/><rect x="4" y="13" width="1" height="1" fill="#1a1423"/><rect x="5" y="13" width="1" height="1" fill="#6b4a33"/><rect x="6" y="13" width="1" height="1" fill="#45301f"/><rect x="7" y="13" width="1" height="1" fill="#1a1423"/><rect x="9" y="13" width="1" height="1" fill="#1a1423"/><rect x="10" y="13" width="1" height="1" fill="#6b4a33"/><rect x="11" y="13" width="1" height="1" fill="#45301f"/><rect x="12" y="13" width="1" height="1" fill="#1a1423"/><rect x="3" y="14" width="1" height="1" fill="#1a1423"/><rect x="4" y="14" width="1" height="1" fill="#1a1423"/><rect x="5" y="14" width="1" height="1" fill="#1a1423"/><rect x="6" y="14" width="1" height="1" fill="#1a1423"/><rect x="7" y="14" width="1" height="1" fill="#1a1423"/><rect x="9" y="14" width="1" height="1" fill="#1a1423"/><rect x="10" y="14" width="1" height="1" fill="#1a1423"/><rect x="11" y="14" width="1" height="1" fill="#1a1423"/><rect x="12" y="14" width="1" height="1" fill="#1a1423"/><rect x="13" y="14" width="1" height="1" fill="#1a1423"/></svg></div>
+  </div>
+  <p class="note">K 외곽선 · N/n 갈색과 그늘 · S/s 피부와 그늘 · B/b 파랑과 그늘. 이 그림은 실제 검사기 테스트의 합격 예시다.</p>
+
+  <h2 class="sec"><span>3.3</span>표시 규칙</h2>
+  <div class="stats" style="grid-template-columns:repeat(3,1fr);margin-top:0">
+    <div><b>320×180</b><small>기준 해상도</small></div>
+    <div><b>정수 배</b><small>3배 960×540 · 6배 1920×1080</small></div>
+    <div><b>최근접</b><small><code>imageSmoothingEnabled = false</code></small></div>
+  </div>
+
+</section>
+
+<section class="chapter">
+  <div class="kicker">03</div>
+  <h1>에이전트 흐름</h1>
+  <p class="lead2">위에서 아래로 진행한다.<br>검사에서 실패하면 숫자로 된 이유를 받아 고친다. 단계마다 최대 3번이다.</p>
+
+  <div class="flowv">
+    <div class="fstep"><div class="n">1</div><div><h4>글 입력</h4><p>만들고 싶은 게임을 한두 문장으로 적는다.</p></div><div class="side">예: "박쥐를 피하는 동굴 러너"</div></div>
+    <div class="down">↓</div>
+    <div class="fstep"><div class="n">2</div><div><h4>기획</h4><p>장르 유형을 고르고 등장물과 수치를 정한다.</p></div><div class="side">유형 표에서만 고른다</div></div>
+    <div class="down">↓</div>
+    <div class="fstep"><div class="n">3</div><div><h4>스프라이트 생성</h4><p>주인공, 장애물, 타일을 격자 코드로 그린다.</p></div><div class="side">16×16, 공용 팔레트</div></div>
+    <div class="down">↓</div>
+    <div class="fstep check"><div class="n">4</div><div><h4>아트 검사 ① ②</h4><p>그림 한 장과 애니메이션 프레임 묶음을 검사한다.</p></div><div class="side">실패 → "6칸 11줄 외톨이 픽셀"을 돌려주고 3으로</div></div>
+    <div class="down">↓</div>
+    <div class="fstep"><div class="n">5</div><div><h4>게임 스펙 생성</h4><p>엔진이 읽을 JSON을 만든다.</p></div><div class="side">스키마로 먼저 검증</div></div>
+    <div class="down">↓</div>
+    <div class="fstep check"><div class="n">6</div><div><h4>플레이 검사 ③</h4><p>고정 시드로 봇이 플레이한다.</p></div><div class="side">실패 → 항목과 봇 기록을 돌려주고 5로</div></div>
+    <div class="down">↓</div>
+    <div class="fstep done"><div class="n">7</div><div><h4>플레이와 검사 기록 공개</h4><p>통과한 게임을 바로 플레이한다.</p></div><div class="side">구동 영상의 핵심 장면</div></div>
+  </div>
+
+
+</section>
+
+<!-- 04 -->
+<section class="chapter">
+  <div class="kicker">04</div>
+  <h1>검사 규칙</h1>
+  <p class="lead2">검사는 세 겹이다.<br>불합격은 다시 만들고, 경고는 고칠 거리로 돌려준다.</p>
+
+  <h2 class="sec"><span>①</span>그림 한 장 <span class="st done" style="margin-left:6px">구현됨</span></h2>
+  <table>
+    <thead><tr><th style="width:26mm">항목</th><th>기준</th><th style="width:16mm">판정</th><th style="width:30mm">출처</th></tr></thead>
+    <tbody>
+      <tr><td><b>격자</b></td><td>줄 길이가 모두 같고, 팔레트에 없는 글자가 없다</td><td><span class="st fail">불합격</span></td><td>인생싸움</td></tr>
+      <tr><td><b>크기</b></td><td>정해진 캔버스 크기 그대로 (캐릭터 16×16)</td><td><span class="st fail">불합격</span></td><td>인생싸움</td></tr>
+      <tr><td><b>외곽선</b></td><td>바깥 테두리 칸의 60% 이상이 어두운 색. 빛 쪽은 끊어도 된다</td><td><span class="st fail">불합격</span></td><td>인생싸움, OnyxRift</td></tr>
+      <tr><td><b>단색 덩어리</b></td><td>외곽선 색을 뺀 한 색 덩어리가 50% 이하. 명암을 넣는다</td><td><span class="st fail">불합격</span></td><td>인생싸움</td></tr>
+      <tr><td><b>더블 픽셀</b></td><td>외곽선이 두 칸 두께로 뭉친 곳</td><td><span class="st warn">경고</span></td><td>MOlG</td></tr>
+      <tr><td><b>빛 방향</b></td><td>왼쪽 위가 오른쪽 아래보다 밝다</td><td><span class="st warn">경고</span></td><td>OnyxRift</td></tr>
+      <tr><td><b>디더링</b></td><td>체크무늬 칸이 10% 이하</td><td><span class="st warn">경고</span></td><td>MOlG</td></tr>
+      <tr><td><b>외톨이</b></td><td>8방향에 같은 색이 없는 밝은 칸. 눈 같은 어두운 점은 뺀다</td><td><span class="st warn">경고</span></td><td>인생싸움</td></tr>
+    </tbody>
+  </table>
+  <p class="note">재기(계단) 검사는 자동 판정이 어려워 아직 없다. 색 수 검사는 팔레트가 16색이라 지금은 필요 없다.</p>
+
+  <h2 class="sec"><span>②</span>애니메이션 <span class="st todo" style="margin-left:6px">예정</span></h2>
+  <div class="stats" style="grid-template-columns:repeat(5,1fr);margin-top:0">
+    <div><b>0px</b><small>캔버스 크기</small></div>
+    <div><b>0px</b><small>발 기준선</small></div>
+    <div><b>±1px</b><small>가로 중심 (달리기)</small></div>
+    <div><b>≤2px</b><small>몸 키 (달리기)</small></div>
+    <div><b>이음</b><small>시작·끝 프레임이 튀지 않는다</small></div>
+  </div>
+  <p class="note">숨쉬기는 가로 중심 0px, 몸 키 1px 이하. 출처: 인생싸움 픽셀애니 일관성 가이드 (테르릉 영상 근거)</p>
+</section>
+
+<section class="chapter">
+  <div class="kicker">04</div>
+  <h1>검사 규칙 ③ · 돌려주는 형식</h1>
+  <h2 class="sec"><span>③</span>플레이 <span class="st todo" style="margin-left:6px">예정</span></h2>
+  <table>
+    <thead><tr><th style="width:30mm">항목</th><th>방법</th></tr></thead>
+    <tbody>
+      <tr><td><b>스키마</b></td><td>필수 값과 범위(속도·중력 등)를 확인한다</td></tr>
+      <tr><td><b>깰 수 있는가</b></td><td>최대 점프 높이가 가장 높은 장애물보다 높다</td></tr>
+      <tr><td><b>봇 플레이</b></td><td>rand를 주입해 고정 시드로 N초 플레이. 점수가 오르고 게임오버가 실제로 일어난다</td></tr>
+      <tr><td><b>너무 쉬운가</b></td><td>아무 입력 없는 봇이 일정 시간 안에 죽는다</td></tr>
+      <tr><td><b>난이도</b></td><td>봇 N판의 생존 시간이 목표 범위 안이다. 봇은 사람보다 서툴러 목표를 낮게 잡는다</td></tr>
+      <tr><td><b>에러</b></td><td>콘솔 에러가 하나라도 있으면 실패</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="sec"><span>4.4</span>실패를 돌려주는 형식</h2>
+  <p class="lead2">검사 결과는 에이전트가 바로 고칠 수 있게 위치와 숫자로 돌려준다.<br>아래는 외곽선과 명암이 없는 그림을 실제 검사기에 넣은 결과다.</p>
+  <div class="gridpair" style="grid-template-columns:1fr">
+<pre>$ pnpm check:art bad.txt --size 4x4
+FAIL outline 바깥 테두리 중 어두운 칸 0% (기준 60% 이상)
+FAIL blob 'B' 단색 덩어리가 75% (기준 50% 이하). 명암을 넣는다
+bad.txt: 문제 2개                                  → 종료 코드 1
+
+$ pnpm check:art src/pixel/fixtures/hero.txt
+src/pixel/fixtures/hero.txt: 통과                  → 종료 코드 0</pre>
+  </div>
+</section>
+
+<!-- 05 -->
+<section class="chapter">
+  <div class="kicker">05</div>
+  <h1>범위와 기술</h1>
+
+  <h2 class="sec"><span>5.1</span>범위</h2>
+  <div class="scope">
+    <div class="col must">
+      <h4>만든다 <i>MVP</i></h4>
+      <ul class="dash">
+        <li>장르 1개: 사이드뷰 러너</li>
+        <li>주인공 정지 2프레임, 달리기 4프레임</li>
+        <li>장애물 2종, 바닥 타일, 아이템 1종</li>
+        <li>공용 팔레트 1개</li>
+        <li>에이전트 루프와 검사 기록 화면</li>
+        <li>만든 게임 플레이</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h4>여유 있으면 <i>NEXT</i></h4>
+      <ul class="dash">
+        <li>장르 2개째: 탑다운 슈팅</li>
+        <li>만든 게임 저장과 공유 링크</li>
+        <li>그림 하나만 다시 만들기</li>
+      </ul>
+    </div>
+    <div class="col wont">
+      <h4>안 만든다 <i>OUT</i></h4>
+      <ul class="dash">
+        <li>회원가입, 로그인</li>
+        <li>사운드</li>
+        <li>이미지 생성 모델 연동</li>
+        <li>직접 픽셀을 찍는 편집기</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2 class="sec"><span>5.2</span>기술 스택</h2>
+  <table>
+    <thead><tr><th style="width:30mm">영역</th><th style="width:48mm">선택</th><th>이유</th></tr></thead>
+    <tbody>
+      <tr><td><b>앱</b></td><td>Next.js 16 + TypeScript</td><td>프론트와 API를 한 레포에 두고 Vercel에 바로 배포한다</td></tr>
+      <tr><td><b>게임 엔진</b></td><td>Canvas 2D 직접 구현</td><td>러너 하나라 엔진 라이브러리가 필요 없다. 결정적 tick으로 테스트한다</td></tr>
+      <tr><td><b>LLM</b></td><td>Claude API</td><td>구조화 출력으로 격자 코드와 스펙 JSON을 받는다</td></tr>
+      <tr><td><b>단위·통합 테스트</b></td><td>Vitest</td><td>검사기, 엔진, 에이전트 루프</td></tr>
+      <tr><td><b>E2E</b></td><td>Playwright</td><td>글 입력부터 게임 플레이까지</td></tr>
+      <tr><td><b>CI</b></td><td>GitHub Actions</td><td>push와 PR마다 lint, 타입, 테스트, 빌드, E2E</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 06 -->
+<section class="chapter">
+  <div class="kicker">06</div>
+  <h1>에이전트 개발 환경</h1>
+  <p class="lead2">서비스 속 에이전트와 개발을 돕는 에이전트(Claude Code)가 같은 검사기를 쓴다.<br>
+  공모전이 보는 "스스로 검증하는 구조"를 개발 과정에서도 그대로 보여 준다.</p>
+
+  <table>
+    <thead><tr><th style="width:40mm">장치</th><th>내용</th><th style="width:18mm">상태</th></tr></thead>
+    <tbody>
+      <tr><td><b>AGENTS.md</b></td><td>핵심 원칙, 명령, 완료 기준, 배운 점을 적는다</td><td><span class="st done">완료</span></td></tr>
+      <tr><td><b>pnpm check</b></td><td>lint, 타입 검사, 단위 테스트를 한 번에 돌린다</td><td><span class="st done">완료</span></td></tr>
+      <tr><td><b>pnpm check:art</b></td><td>격자 코드 검사를 터미널에서 돌린다. 불합격이면 종료 코드 1</td><td><span class="st done">완료</span></td></tr>
+      <tr><td><b>CI</b></td><td>check → build → E2E. 실패하면 리포트를 올린다</td><td><span class="st done">완료</span></td></tr>
+      <tr><td><b>LLM 가짜 응답</b></td><td>테스트에서는 고정 응답을 쓴다. 불량 그림을 받으면 수정 요청을 보내는지 확인한다</td><td><span class="st todo">예정</span></td></tr>
+      <tr><td><b>개선 기록</b></td><td>"실패 → 원인 → 수정 → 통과"를 남기고 README에 링크한다</td><td><span class="st done">1건</span></td></tr>
+      <tr><td><b>작업 순서</b></td><td>질문 → 시안 → 스펙 → 티켓 → TDD</td><td><span class="st done">적용</span></td></tr>
+      <tr><td><b>보고 형식</b></td><td>"확인한 것"과 "못 한 것"을 나눠 쓴다</td><td><span class="st done">적용</span></td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="sec"><span>6.1</span>첫 개선 기록</h2>
+  <div class="flowv">
+    <div class="fstep check"><div class="n">1</div><div><h4>실패</h4><p>"합격 예시 주인공은 문제가 없다" 테스트가 깨졌다.</p></div><div class="side">외톨이 픽셀 1개 (6칸 11줄)</div></div>
+    <div class="down">↓</div>
+    <div class="fstep"><div class="n">2</div><div><h4>원인</h4><p>검사기가 아니라 손으로 그린 예시 그림이 틀렸다.</p></div><div class="side">옷 아래 떠 있는 그늘 한 점</div></div>
+    <div class="down">↓</div>
+    <div class="fstep"><div class="n">3</div><div><h4>수정</h4><p>그늘을 옆 덩어리에 붙였다.</p></div><div class="side"><code>KbBBBbbK</code> → <code>KBBBBbbK</code></div></div>
+    <div class="down">↓</div>
+    <div class="fstep done"><div class="n">4</div><div><h4>통과</h4><p>테스트 14개 통과. 정답 그림도 검사기를 통과시켜 둔다.</p></div><div class="side">docs/개선기록/001</div></div>
+  </div>
+</section>
+
+<!-- 07 -->
+<section class="chapter">
+  <div class="kicker">07</div>
+  <h1>일정과 위험</h1>
+
+  <h2 class="sec"><span>7.1</span>일정</h2>
+  <div class="timeline">
+    <div class="hi"><b>11/29 (토)</b><small>셋업, CI, 아트 검사 ① 완료</small></div>
+    <div><b>11/30 (일)</b><small>애니메이션 검사 ②, Vercel 배포</small></div>
+    <div><b>12/1 (월)</b><small>러너 엔진 (결정적 tick), 스펙 스키마</small></div>
+    <div><b>12/2 (화)</b><small>플레이 검사 ③ (봇 플레이)</small></div>
+    <div><b>12/3 (수)</b><small>LLM 격자 코드 시험, 에이전트 루프</small></div>
+    <div><b>12/4 (목)</b><small>에이전트 루프 fixture 테스트</small></div>
+    <div><b>12/5 (금)</b><small>화면: 입력, 진행 기록, 플레이</small></div>
+    <div><b>12/6 (토)</b><small>Playwright E2E, 버그 수정</small></div>
+    <div><b>12/7~8</b><small>README, 개선 기록, 구동 영상</small></div>
+    <div class="end"><b>12/9 (화)</b><small>여유, 제출<br>「공모전에도 내기」 체크</small></div>
+  </div>
+
+  <h2 class="sec"><span>7.2</span>위험과 대응</h2>
+  <table>
+    <thead><tr><th style="width:52mm">위험</th><th>대응</th></tr></thead>
+    <tbody>
+      <tr><td><b>LLM이 격자 코드를 자주 틀린다</b></td><td>검사 결과를 숫자로 돌려줘 고치게 한다. 16×16 위주로 간다</td></tr>
+      <tr><td><b>그림 품질이 낮다</b></td><td>외곽선·명암 규칙을 프롬프트와 검사에 둘 다 넣는다. 예시 격자 코드를 준다</td></tr>
+      <tr><td><b>API 비용과 속도</b></td><td>단계로 나눠 요청한다. 재시도는 최대 3회</td></tr>
+      <tr><td><b>일정 초과</b></td><td>장르 1개로 고정한다. 공유 링크는 여유 있을 때만</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="sec"><span>7.3</span>정할 것</h2>
+  <div class="grid2">
+    <div class="card line"><h4>팔레트</h4><p>지금은 시작용 16색이다.<br>새로 만들지, 인생싸움 팔레트를 줄여 쓸지 정한다.</p></div>
+    <div class="card line"><h4>서비스 이름</h4><p>"도트공방"은 가제다.</p></div>
+  </div>
+
+  <div class="endcard">
+    <div class="brand"><i></i>도트공방</div>
+    <p>github.com/Dawit-lee/dotgongbang</p>
+  </div>
+</section>
+
+</body>
+</html>
