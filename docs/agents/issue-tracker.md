@@ -1,30 +1,20 @@
-# Issue tracker: Local Markdown
+# Issue tracker: GitHub Issues
 
-Issues and specs for this repo live as markdown files in `.scratch/`.
+요구사항과 작업은 GitHub Issues(`Dawit-lee/dotgongbang`)로 관리한다. 2026-11-30부터 (그전에는 `.scratch/` 로컬 마크다운).
 
-## Conventions
+## 흐름
 
-- One feature per directory: `.scratch/<feature-slug>/`
-- The spec is `.scratch/<feature-slug>/spec.md`
-- Implementation issues are one file per ticket at `.scratch/<feature-slug>/issues/<NN>-<slug>.md`, numbered from `01`, never a single combined tickets file
-- Triage state is recorded as a `Status:` line near the top of each issue file (see `triage-labels.md` for the role strings)
-- Comments and conversation history append to the bottom of the file under a `## Comments` heading
+1. Issue에 무엇과 완료 조건을 적는다. 분류 라벨은 `triage-labels.md`.
+2. 브랜치를 만든다: `<종류>/<짧은-이름>` (예: `feat/share-db`, `docs/readme`).
+3. 테스트를 먼저 쓰고(TDD) 구현한다. `pnpm check`가 통과해야 커밋한다.
+4. PR 본문에 `Closes #N`, 확인한 것·못 한 것을 적는다.
+5. 코드 리뷰(`/code-review`) 결과를 PR 댓글로 남기고, 고친 것은 같은 PR에 커밋한다.
+6. CI `check`가 통과해야 병합된다(main 브랜치 보호, 관리자도 예외 없음).
 
-## When a skill says "publish to the issue tracker"
+## 스킬이 "이슈 트래커에 올려라"라고 하면
 
-Create a new file under `.scratch/<feature-slug>/` (creating the directory if needed).
+`gh issue create -R Dawit-lee/dotgongbang -t <제목> -l <라벨> -b <본문>`
 
-## When a skill says "fetch the relevant ticket"
+## 스킬이 "티켓을 가져와라"라고 하면
 
-Read the file at the referenced path. The user will normally pass the path or the issue number directly.
-
-## Wayfinding operations
-
-Used by `/wayfinder`. The **map** is a file with one **child** file per ticket.
-
-- **Map**: `.scratch/<effort>/map.md` (the Notes / Decisions-so-far / Fog body).
-- **Child ticket**: `.scratch/<effort>/issues/NN-<slug>.md`, numbered from `01`, with the question in the body. A `Type:` line records the ticket type (`research`/`prototype`/`grilling`/`task`); a `Status:` line records `claimed`/`resolved`.
-- **Blocking**: a `Blocked by: NN, NN` line near the top. A ticket is unblocked when every file it lists is `resolved`.
-- **Frontier**: scan `.scratch/<effort>/issues/` for files that are open, unblocked, and unclaimed; first by number wins.
-- **Claim**: set `Status: claimed` and save before any work.
-- **Resolve**: append the answer under an `## Answer` heading, set `Status: resolved`, then append a context pointer (gist + link) to the map's Decisions-so-far in `map.md`.
+`gh issue view <번호> -R Dawit-lee/dotgongbang --comments`
