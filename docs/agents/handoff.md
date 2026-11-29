@@ -178,3 +178,5 @@
 ## 2026-11-30 · 심화: PR 자동 AI 리뷰 (#14, 브랜치 `ci/ai-review`)
 - `.github/workflows/ai-review.yml`: anthropics/claude-code-action@v1, 모델 claude-sonnet-5-5, 15분·20턴, PR마다 concurrency, 초안·no-ai-review·포크·키 없음이면 건너뜀, "높음"이면 needs-triage 라벨.
 - 남은 일(사람): 저장소 Settings → Secrets → Actions에 `ANTHROPIC_API_KEY` 넣기. 넣은 뒤 이 PR의 AI 리뷰 작업을 Re-run해서 댓글이 달리는지 확인.
+- 정한 것: 조언용이라 필수 검사로 걸지 않음. 키가 없으면 실패가 아니라 건너뜀.
+- 상태: PR #15(변이 테스트) 병합됨. PR #16(AI 리뷰)은 열려 있고 키를 기다림. 이 브랜치 작업은 모두 커밋·push함(이 줄만 아직 안 함).
