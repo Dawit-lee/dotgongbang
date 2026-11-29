@@ -31,6 +31,13 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 | `pnpm check:art <그림.txt> [프레임.txt ...] [--size 16x16] [--motion idle\|run]` | 격자 코드 그림 검사 ①. 여러 장이면 애니메이션 검사 ②까지. 불합격이 있으면 종료 코드 1 |
 | `pnpm build` | 프로덕션 빌드 |
 
+## 에이전트 (LLM)
+
+- `src/agent/loop.ts`가 시도 → 스펙 → 그림 → 플레이 검사를 돌린다. 떨어지면 이유를 돌려주고 최대 3번.
+- `src/agent/claude.ts`만 Claude API를 부른다. 모델 `claude-opus-5-5`, 구조화 출력(json_schema), 스트리밍, 거절 시 서버 쪽 대체 모델(`fallbacks: "default"`).
+- 시스템 프롬프트의 규칙 숫자는 검사기 코드(`LIMITS`, 팔레트)에서 가져온다. 프롬프트에 숫자를 손으로 적지 않는다.
+- 로컬 실행에는 `.env.local`에 `ANTHROPIC_API_KEY`가 필요하다. 키는 사용자가 넣는다.
+
 ## 완료 기준
 
 - 새 로직은 테스트를 먼저 쓴다(TDD). 검사기는 통과 예시와 불합격 예시를 둘 다 둔다.

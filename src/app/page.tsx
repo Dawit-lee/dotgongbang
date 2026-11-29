@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { AgentStudio } from "@/components/AgentStudio";
 import { CheckPlayground } from "@/components/CheckPlayground";
 import { GamePlayer } from "@/components/GamePlayer";
 import caveRunner from "@/game/fixtures/cave-runner.json" with { type: "json" };
@@ -17,11 +18,11 @@ const example = (() => {
 })();
 
 const steps = [
-  { title: "글 입력", desc: "만들고 싶은 게임을 한두 문장으로 적는다", done: false },
-  { title: "기획", desc: "장르 유형을 고르고 등장물과 수치를 정한다", done: false },
-  { title: "스프라이트 생성", desc: "주인공·장애물·타일을 격자 코드로 그린다", done: false },
+  { title: "글 입력", desc: "만들고 싶은 게임을 한두 문장으로 적는다", done: true },
+  { title: "기획", desc: "장르 유형을 고르고 등장물과 수치를 정한다", done: true },
+  { title: "스프라이트 생성", desc: "주인공·장애물·타일을 격자 코드로 그린다", done: true },
   { title: "아트 검사 ① ②", desc: "그림 한 장과 애니메이션 묶음을 숫자로 판정한다", done: true },
-  { title: "게임 스펙 생성", desc: "엔진이 읽을 JSON을 만든다", done: false },
+  { title: "게임 스펙 생성", desc: "엔진이 읽을 JSON을 만든다", done: true },
   { title: "플레이 검사 ③", desc: "고정 시드로 봇이 20판 플레이한다", done: true },
   { title: "플레이", desc: "통과한 게임을 브라우저에서 바로 플레이한다", done: true },
 ];
@@ -65,9 +66,15 @@ export default function Home() {
           <br />
           규칙에 맞을 때까지 에이전트가 스스로 검사하고 고친다.
         </p>
-        <a href="#playground" className="relative mt-10 inline-block rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white hover:bg-charcoal">
-          검사기 직접 써 보기
+        <a href="#make" className="relative mt-10 inline-block rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white hover:bg-charcoal">
+          게임 만들어 보기
         </a>
+      </section>
+
+      <section id="make" aria-labelledby="make-title" className="scroll-mt-8">
+        <h2 id="make-title" className="text-3xl font-bold tracking-tight sm:text-4xl">게임 만들기</h2>
+        <p className="mb-8 mt-2 text-steel">만들고 싶은 게임을 한 줄로 적으세요. 에이전트가 그리고, 검사하고, 떨어지면 스스로 고칩니다 (최대 3번).</p>
+        <AgentStudio />
       </section>
 
       <section className="grid gap-4 sm:grid-cols-2">
