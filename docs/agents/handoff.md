@@ -126,7 +126,7 @@
 ## 2026-11-30 · 프론트 컴포넌트 테스트·커버리지 (#3, 브랜치 `test/frontend`)
 
 ### 한 일
-- Testing Library + jsdom: `ShareButton`(5), `AgentStudio`(9, 스트림 청크가 줄 중간에서 잘리는 경우 포함), `SharedView`(7), `FixStudio`(9, 입력 검증). 캔버스 컴포넌트는 vi.mock.
+- Testing Library + jsdom: `ShareButton`(5), `AgentStudio`(8, 스트림 청크가 줄 중간에서 잘리는 경우 포함), `SharedView`(7), `FixStudio`(8, 입력 검증). 캔버스 컴포넌트는 vi.mock.
 - 커버리지(`pnpm test:coverage`, v8): 백엔드 줄 98.2%·분기 92.0%, 프론트 줄 47.5%·분기 42.1%. 프론트가 낮은 곳은 캔버스(GamePlayer·SpriteCanvas)와 검사기 놀이터로 E2E에서만 본다.
 - CI에서 커버리지를 재서 결과물(coverage)로 올린다. 최소 수치로 막지는 않는다.
 - 결함 주입: SharedView에서 `encodeURIComponent`를 빼면 테스트가 잡는다. Suspense 테스트 멈춤은 개선기록 006.
@@ -134,3 +134,19 @@
 ### 남은 일
 - #1 README 제출 양식(테스트 대응표·커버리지·에이전트 구조·CI 결과), #4 영상(사람).
 - 선택: 자동 코드 리뷰(GitHub Action) 등 심화 항목.
+
+## 2026-11-30 · README 제출 양식 (#1, 브랜치 `docs/readme-submit`)
+
+### 한 일
+- PR #7 병합(`f168c2a`). 본 배포에서 공유 API가 DB를 읽는 것 확인(없는 id → 404, 틀린 그림 → 400).
+- README를 공모전 6절 순서로 다시 씀: 소개·실행 환경·테스트와 검증(대응표·커버리지·미검증)·에이전트 구조(스킬 출처·버전, 인계 기준, 자동화)·개발 과정(개선기록·Issue·PR).
+- AGENTS.md에 「사람에게 넘기는 기준」 추가(README와 같은 내용).
+- 테스트 수: 백엔드 단위 85, DB 통합 18, 컴포넌트 28, E2E 20.
+- 별도 에이전트에게 PR #6·#7 코드 리뷰를 맡김. 결과를 PR 댓글로 남기고 고칠 것은 고친다.
+
+### 남은 일
+- 리뷰 결과 반영, 이 PR 병합, #1 닫기.
+- #4 구동 영상(사람). 링크를 README 표에 넣는다.
+
+### 커밋 안 한 파일
+- README.md, AGENTS.md, docs/agents/handoff.md (이 브랜치).
