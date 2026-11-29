@@ -13,7 +13,7 @@ vi.mock("@/agent/loop.ts", async (orig) => ({
 }));
 
 const post = (ip: string) =>
-  POST(new Request("http://localhost/api/generate", { method: "POST", headers: { "x-forwarded-for": ip }, body: JSON.stringify({ prompt: "박쥐를 피하는 동굴 러너" }) }));
+  POST(new Request("http://localhost/api/generate", { method: "POST", headers: { "x-real-ip": ip }, body: JSON.stringify({ prompt: "박쥐를 피하는 동굴 러너" }) }));
 
 describe.skipIf(!TEST_DATABASE_URL)("POST /api/generate 요청 제한 (실제 Postgres)", () => {
   let t: Awaited<ReturnType<typeof testDb>>;

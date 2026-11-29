@@ -1,17 +1,17 @@
 import { db } from "@/db/client.ts";
 import { allow, saveShare } from "@/db/store.ts";
 import { validateShare } from "@/share/validate.ts";
-import { clientIp, NO_DB } from "../http.ts";
+import { clientIp, NO_DB, readBody } from "../http.ts";
 
-const MAX_BODY = 200_000; // 256×256 그림 + 팔레트가 넉넉히 들어가는 크기
+const MAX_BODY = 200_000; // 바이트. 256×256 그림 + 팔레트가 넉넉히 들어가는 크기
 const PER_10MIN = 20;
 
 export async function POST(req: Request) {
-  const text = await req.text();
-  if (text.length > MAX_BODY) return Response.json({ error: `본문이 너무 큽니다 (${MAX_BODY.toLocaleString()}자 이하)` }, { status: 413 });
+  const read = await readBody(req, MAX_BODY);
+  if ("error" in read) return read.error;
   let body: unknown;
   try {
-    body = JSON.parse(text);
+    body = JSON.parse(read.text);
   } catch {
     return Response.json({ error: "JSON 본문이 필요합니다", errors: ["JSON이 아니다"] }, { status: 400 });
   }

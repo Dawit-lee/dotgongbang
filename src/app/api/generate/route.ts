@@ -2,7 +2,7 @@ import { claudeDesigner } from "@/agent/claude.ts";
 import { PROMPT_LIMIT, runAgent } from "@/agent/loop.ts";
 import { db } from "@/db/client.ts";
 import { allow } from "@/db/store.ts";
-import { clientIp, NO_DB } from "../http.ts";
+import { clientIp, NO_DB, readBody } from "../http.ts";
 
 export const maxDuration = 300; // 3번 시도까지 기다린다
 
@@ -10,7 +10,14 @@ export const maxDuration = 300; // 3번 시도까지 기다린다
 const PER_10MIN = 5;
 
 export async function POST(req: Request) {
-  const body: unknown = await req.json().catch(() => null);
+  const read = await readBody(req, 10_000); // 설명은 200자까지라 넉넉하다
+  if ("error" in read) return read.error;
+  let body: unknown = null;
+  try {
+    body = JSON.parse(read.text);
+  } catch {
+    // 아래 길이 검사에서 400
+  }
   const raw = typeof body === "object" && body !== null && "prompt" in body ? body.prompt : undefined;
   const prompt = typeof raw === "string" ? raw.trim() : "";
   if (prompt.length < PROMPT_LIMIT.min || prompt.length > PROMPT_LIMIT.max)

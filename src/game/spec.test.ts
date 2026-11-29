@@ -10,6 +10,11 @@ const with_ = (patch: (s: typeof caveRunner) => void) => {
 const errors = (r: ReturnType<typeof validateSpec>) => (r.ok ? [] : r.errors);
 
 describe("validateSpec", () => {
+  it.each(["toString", "constructor", "__proto__"])("그림 이름 참조에 객체 내장 이름(%s)은 통과하지 않는다 (#9)", (name) => {
+    expect(errors(with_((s) => void (s.player.sprite = name))).join(" ")).toContain("player.sprite: sprites에 없는 이름");
+    expect(errors(with_((s) => void (s.obstacles[0].sprite = name))).join(" ")).toContain("obstacles[0].sprite: sprites에 없는 이름");
+  });
+
   it("예시 스펙(동굴 러너)은 통과하고 그림을 읽어 둔다", () => {
     const r = validateSpec(caveRunner);
     if (!r.ok) throw new Error(r.errors.join("\n"));
