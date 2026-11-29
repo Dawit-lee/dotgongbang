@@ -202,8 +202,8 @@ http://localhost:3000 에서 엽니다. 개발 서버는 Ctrl+C로 끄고, DB는
 | 파일 | 처음 | 테스트 보강 뒤 |
 |---|---|---|
 | `src/game/spec.ts` (게임 스펙 검증) | 82.4% | 89.2% |
-| `src/share/validate.ts` (공유 입력 검증) | 87.9% | 89.0% |
-| `src/pixel/checkArt.ts` (아트 검사) | 76.0% | 76.9% |
+| `src/share/validate.ts` (공유 입력 검증) | 86.2% | 89.0% |
+| `src/pixel/checkArt.ts` (아트 검사) | 73.3% | 76.9% |
 | `src/pixel/fix.ts` (자동 교정) | 68.0% | 68.0% |
 | 전체 (694개 잡음 / 220개 살아남음) | 73.7% | 76.0% |
 
