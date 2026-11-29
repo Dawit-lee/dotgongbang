@@ -64,7 +64,7 @@ AI가 만든 픽셀아트 이미지를 규칙으로 진단하고 게임에 맞�
 
 ### Issue tracker
 
-티켓과 스펙은 `.scratch/<기능>/` 아래 로컬 마크다운 파일로 관리한다. See `docs/agents/issue-tracker.md`.
+GitHub Issues로 관리한다. Issue → 브랜치 → PR(코드 리뷰) → CI 통과 → 병합. main에 바로 push하지 않는다. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
