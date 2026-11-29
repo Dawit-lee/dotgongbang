@@ -1,19 +1,13 @@
 import { claudeDesigner } from "@/agent/claude.ts";
 import { PROMPT_LIMIT, runAgent } from "@/agent/loop.ts";
+import { db } from "@/db/client.ts";
+import { allow } from "@/db/store.ts";
+import { clientIp, NO_DB } from "../http.ts";
 
 export const maxDuration = 300; // 3번 시도까지 기다린다
 
-// 공개 주소라 누구나 API 비용을 쓸 수 있다. IP마다 10분에 5번까지.
-// shortcut: 서버 인스턴스 메모리에만 세서 인스턴스끼리 공유하지 않는다. 공개 시연 뒤 남용이 보이면 KV 저장소로 옮긴다
-const WINDOW_MS = 10 * 60 * 1000;
-const PER_WINDOW = 5;
-const hits = new Map<string, number[]>();
-function allow(ip: string, now = Date.now()) {
-  const recent = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW_MS);
-  if (recent.length >= PER_WINDOW) return false;
-  hits.set(ip, [...recent, now]);
-  return true;
-}
+// 공개 주소라 누구나 API 비용을 쓸 수 있다. IP마다 10분에 5번까지 (DB에 세서 서버 인스턴스끼리 공유한다)
+const PER_10MIN = 5;
 
 export async function POST(req: Request) {
   const body: unknown = await req.json().catch(() => null);
@@ -25,8 +19,9 @@ export async function POST(req: Request) {
   if (!process.env.ANTHROPIC_API_KEY)
     return Response.json({ error: "서버에 ANTHROPIC_API_KEY가 설정되지 않았습니다. 로컬은 .env.local, 배포는 Vercel 환경 변수에 넣어 주세요" }, { status: 503 });
 
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local";
-  if (!allow(ip)) return Response.json({ error: "요청이 너무 많습니다. 10분 뒤에 다시 해 주세요" }, { status: 429 });
+  const sql = db();
+  if (!sql) return NO_DB();
+  if (!(await allow(sql, `generate:${clientIp(req)}`, PER_10MIN, 10 * 60_000))) return Response.json({ error: "요청이 너무 많습니다. 10분 뒤에 다시 해 주세요" }, { status: 429 });
 
   // 진행 상황을 한 줄에 하나씩(NDJSON) 흘려보낸다
   const encoder = new TextEncoder();

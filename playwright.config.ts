@@ -10,5 +10,7 @@ export default defineConfig({
     command: process.env.CI ? "pnpm start" : "pnpm dev",
     url: "http://localhost:3000",
     reuseExistingServer: !process.env.CI,
+    // 공유 링크 E2E는 실제 Postgres에 쓴다 (로컬: pnpm db:up, CI: 서비스 컨테이너)
+    env: { DATABASE_URL: process.env.DATABASE_URL ?? "postgres://dot:dot@localhost:54329/dotgongbang" },
   },
 });
