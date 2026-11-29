@@ -34,6 +34,7 @@ AI가 만든 픽셀아트 이미지를 규칙으로 진단하고 게임에 맞�
 | `pnpm db:up` / `pnpm db:down` / `pnpm db:reset` | 로컬 Postgres(Docker, 포트 54329) 켜기·끄기·비우기. 켤 때 스키마 적용 |
 | `pnpm test:db` | DB 통합 테스트까지 포함한 전체 단위 테스트. `pnpm check`는 `TEST_DATABASE_URL`이 없으면 DB 테스트를 건너뛴다. DB를 건드렸으면 반드시 돌린다 |
 | `pnpm test:coverage` | DB 포함 전체 단위 테스트 + 커버리지 (`coverage/index.html`) |
+| `pnpm test:mutation` | 변이 테스트(Stryker, 약 6분). 검증·검사 로직을 바꿨으면 돌려서 살아남은 변이를 본다 |
 | `pnpm build` | 스키마 적용(`DATABASE_URL`이 있을 때) + 프로덕션 빌드 |
 
 ## 에이전트 (LLM)

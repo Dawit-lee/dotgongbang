@@ -9,6 +9,34 @@ const with_ = (patch: (s: typeof caveRunner) => void) => {
 };
 const errors = (r: ReturnType<typeof validateSpec>) => (r.ok ? [] : r.errors);
 
+describe("validateSpec 경계 (변이 테스트로 찾은 빈틈, #13)", () => {
+  it.each([
+    ["제목 1글자", (s: typeof caveRunner) => void (s.title = "가")],
+    ["제목 40글자", (s: typeof caveRunner) => void (s.title = "가".repeat(40))],
+    ["장애물 간격 최소 = 최대", (s: typeof caveRunner) => void (s.spawnGap = { min: 100, max: 100 })],
+  ])("%s는 받는다", (_, patch) => {
+    expect(errors(with_(patch))).toEqual([]);
+  });
+
+  it.each([
+    ["제목 41글자", (s: Record<string, unknown>) => void (s.title = "가".repeat(41)), "title"],
+    ["빈 제목", (s: Record<string, unknown>) => void (s.title = ""), "title"],
+    ["무한대 점프", (s: Record<string, unknown>) => void ((s.player as Record<string, unknown>).jumpVelocity = Infinity), "player.jumpVelocity"],
+    ["글자로 된 숫자", (s: Record<string, unknown>) => void ((s.world as Record<string, unknown>).gravity = "1000"), "world.gravity"],
+    ["프레임 없는 그림", (s: Record<string, unknown>) => void ((s.sprites as Record<string, unknown>).hero = []), "sprites.hero"],
+    ["글자 아닌 줄이 섞인 프레임", (s: Record<string, unknown>) => void ((s.sprites as Record<string, unknown>).hero = [["K", 1]]), "sprites.hero[0]"],
+    ["sprites가 배열", (s: Record<string, unknown>) => void (s.sprites = []), "sprites"],
+  ])("%s는 거절한다", (_, patch, path) => {
+    const s = structuredClone(caveRunner) as unknown as Record<string, unknown>;
+    patch(s);
+    expect(errors(validateSpec(s)).join(" ")).toContain(path);
+  });
+
+  it("배열은 스펙이 아니다", () => {
+    expect(validateSpec([]).ok).toBe(false);
+  });
+});
+
 describe("validateSpec", () => {
   it.each(["toString", "constructor", "__proto__"])("그림 이름 참조에 객체 내장 이름(%s)은 통과하지 않는다 (#9)", (name) => {
     expect(errors(with_((s) => void (s.player.sprite = name))).join(" ")).toContain("player.sprite: sprites에 없는 이름");

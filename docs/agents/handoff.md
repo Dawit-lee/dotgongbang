@@ -168,3 +168,9 @@
 ## 2026-11-30 · CI 시간 초과 (#11, 브랜치 `fix/play-test-timeout`)
 - PR #10 CI가 play.test.ts 시간 초과로 실패 → 브랜치 보호가 병합을 막음. 이 파일만 한도 30초. 개선기록 007.
 - 남은 일: 이 PR 병합 → #10에 main 합쳐 병합 → #8 병합.
+
+## 2026-11-30 · 심화: 변이 테스트 (#13, 브랜치 `test/mutation`)
+- Stryker(vitest 러너) 설정 `stryker.config.mjs`, `pnpm test:mutation`. 폴더 이름의 공백 때문에 플러그인 자동 찾기가 실패해 `plugins`에 직접 적음.
+- 점수 73.7% → 76.0%. 살아남은 변이로 찾은 경계 테스트 추가(스펙·공유 검증·검사기). 남긴 변이 이유는 README.
+- 약 6분이라 CI에는 넣지 않음.
+- 다음: #14 PR 자동 리뷰 워크플로(저장소 Secret에 ANTHROPIC_API_KEY는 사람이 넣음).
