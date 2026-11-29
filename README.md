@@ -299,6 +299,8 @@ flowchart TD
 
 ### 자동화한 부분
 
+AI 코드 리뷰의 첫 실제 실행: [PR #17 댓글](https://github.com/Dawit-lee/dotgongbang/pull/17). 처음 두 번은 실패하거나 건너뛰었고(`id-token` 권한 누락, 워크플로 변경 PR은 건너뜀), 고친 뒤 동작했습니다.
+
 | 무엇 | 시작 조건 | 재시도·중복 방지 | 사람의 개입 |
 |---|---|---|---|
 | CI 검사 | PR 열기·push, main push | 실패 시 E2E만 1번 재시도. 같은 브랜치의 새 push가 오면 새 실행 | 실패하면 병합이 막힘 |
