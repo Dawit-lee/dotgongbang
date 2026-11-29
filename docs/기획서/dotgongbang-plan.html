@@ -383,7 +383,7 @@ thead{display:table-header-group}
   </table>
   <p class="note">재기(계단) 검사는 자동 판정이 어려워 아직 없다. 색 수 검사는 팔레트가 16색이라 지금은 필요 없다.</p>
 
-  <h2 class="sec"><span>②</span>애니메이션 <span class="st todo" style="margin-left:6px">예정</span></h2>
+  <h2 class="sec"><span>②</span>애니메이션 <span class="st done" style="margin-left:6px">구현됨</span></h2>
   <div class="stats" style="grid-template-columns:repeat(5,1fr);margin-top:0">
     <div><b>0px</b><small>캔버스 크기</small></div>
     <div><b>0px</b><small>발 기준선</small></div>
@@ -391,7 +391,7 @@ thead{display:table-header-group}
     <div><b>≤2px</b><small>몸 키 (달리기)</small></div>
     <div><b>이음</b><small>시작·끝 프레임이 튀지 않는다</small></div>
   </div>
-  <p class="note">숨쉬기는 가로 중심 0px, 몸 키 1px 이하. 출처: 인생싸움 픽셀애니 일관성 가이드 (테르릉 영상 근거)</p>
+  <p class="note">가로 중심은 불투명 칸의 평균 x. 숨쉬기는 0.5px 이하, 몸 키 1px 이하. 새 색이 생기면 경고. 출처: 인생싸움 픽셀애니 일관성 가이드 (테르릉 영상 근거)</p>
 </section>
 
 <section class="chapter">
@@ -515,7 +515,7 @@ src/pixel/fixtures/hero.txt: 통과                  → 종료 코드 0</pre>
   <h2 class="sec"><span>7.1</span>일정</h2>
   <div class="timeline">
     <div class="hi"><b>11/29 (토)</b><small>셋업, CI, 아트 검사 ① 완료</small></div>
-    <div><b>11/30 (일)</b><small>애니메이션 검사 ②, Vercel 배포</small></div>
+    <div class="hi"><b>11/30 (일)</b><small>애니메이션 검사 ② 완료, Vercel 배포</small></div>
     <div><b>12/1 (월)</b><small>러너 엔진 (결정적 tick), 스펙 스키마</small></div>
     <div><b>12/2 (화)</b><small>플레이 검사 ③ (봇 플레이)</small></div>
     <div><b>12/3 (수)</b><small>LLM 격자 코드 시험, 에이전트 루프</small></div>

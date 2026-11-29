@@ -28,7 +28,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 | `pnpm dev` | 개발 서버 (http://localhost:3000) |
 | `pnpm check` | lint + 타입 검사 + 단위 테스트. 커밋 전에 반드시 통과 |
 | `pnpm test:e2e` | Playwright E2E (개발 서버를 스스로 띄운다) |
-| `pnpm check:art <그림.txt> [--size 16x16]` | 격자 코드 그림 검사. 불합격이 있으면 종료 코드 1 |
+| `pnpm check:art <그림.txt> [프레임.txt ...] [--size 16x16] [--motion idle\|run]` | 격자 코드 그림 검사 ①. 여러 장이면 애니메이션 검사 ②까지. 불합격이 있으면 종료 코드 1 |
 | `pnpm build` | 프로덕션 빌드 |
 
 ## 완료 기준
@@ -44,7 +44,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 실수에서 배운 점을 한 줄씩 쌓는다. 쌓이면 합치고 중복을 지운다.
 
 - 합격 예시 그림도 검사기를 통과시켜서 둔다. 손으로 그린 예시에 외톨이 픽셀이 있었다 (`docs/개선기록/001`).
-- 검사기 기준 숫자는 `src/pixel/checkArt.ts`의 `RULES`에 있다. 바꾸면 기획서 3-2절도 같이 고친다.
+- 검사기 기준 숫자는 `src/pixel/checkArt.ts`의 `RULES`, `checkAnimation.ts`의 `ANIMATION_RULES`에 있다. 바꾸면 기획서 3-2절도 같이 고친다.
 
 ## Agent skills
 
