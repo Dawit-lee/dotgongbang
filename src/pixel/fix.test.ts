@@ -14,12 +14,18 @@ const original: Rgba = { width: 16, height: 16, data: toRGBA(hero, DEFAULT_PALET
 /** AI 이미지 흉내: n배 최근접 확대 → 가우스 흐림(σ≈1, 이항 [1,4,6,4,1]) → 왼쪽 위로 pad칸 밀기 (인생싸움 selftest와 같은 방식) */
 function fakeAiImage(src: Rgba, n: number, pad: number): Rgba {
   const W = src.width * n + pad, H = src.height * n + pad;
-  let img = new Uint8ClampedArray(W * H * 4);
+  const img = new Uint8ClampedArray(W * H * 4);
   for (let y = pad; y < H; y++)
     for (let x = pad; x < W; x++) {
       const s = (Math.floor((y - pad) / n) * src.width + Math.floor((x - pad) / n)) * 4;
       img.set(src.data.subarray(s, s + 4), (y * W + x) * 4);
     }
+  return blur({ width: W, height: H, data: img });
+}
+
+/** 가우스형 흐림(σ≈1, 이항 [1,4,6,4,1]) */
+function blur({ width: W, height: H, data }: Rgba): Rgba {
+  let img = data;
   const K = [1, 4, 6, 4, 1];
   for (const [dx, dy] of [[1, 0], [0, 1]]) {
     const out = new Uint8ClampedArray(img.length);
@@ -59,6 +65,39 @@ describe("diagnose (교정 전 진단)", () => {
     expect(d.colors).toBeGreaterThan(30);
     expect(d.semiTransparent).toBeGreaterThan(0);
     expect(d.offPalette).toBeGreaterThan(0);
+  });
+});
+
+/** AI 이미지처럼 칸 크기가 들쭉날쭉: 칸마다 widths를 돌려 가며 쓰고(평균 12.5px), 가우스 흐림 */
+function driftingAiImage(src: Rgba, widths: number[], heights: number[]): Rgba {
+  const xs = [0], ys = [0];
+  for (let i = 0; i < src.width; i++) xs.push(xs[i] + widths[i % widths.length]);
+  for (let i = 0; i < src.height; i++) ys.push(ys[i] + heights[i % heights.length]);
+  const W = xs.at(-1)!, H = ys.at(-1)!;
+  const data = new Uint8ClampedArray(W * H * 4);
+  for (let cy = 0; cy < src.height; cy++)
+    for (let cx = 0; cx < src.width; cx++)
+      for (let y = ys[cy]; y < ys[cy + 1]; y++)
+        for (let x = xs[cx]; x < xs[cx + 1]; x++) data.set(src.data.subarray((cy * src.width + cx) * 4, (cy * src.width + cx) * 4 + 4), (y * W + x) * 4);
+  return blur({ width: W, height: H, data });
+}
+
+describe("실제 AI 이미지처럼 칸 크기가 들쭉날쭉할 때 (docs/개선기록/004)", () => {
+  const drifting = driftingAiImage(original, [12, 13, 12, 13, 13], [13, 12, 12, 13]);
+
+  it("경계를 따라가며 칸을 나눠 원래 16×16으로 95% 이상 되돌린다", () => {
+    const { sprite } = fixImage(drifting, DEFAULT_PALETTE);
+    expect([sprite.width, sprite.height]).toEqual([16, 16]);
+    const same = sprite.rows.join("").split("").filter((ch, i) => ch === hero.rows.join("")[i]).length;
+    expect(same / 256).toBeGreaterThanOrEqual(0.95);
+  });
+
+  it("한 방향만 격자를 찾아도 칸은 정사각형이라 다른 방향에 같은 크기를 쓴다", () => {
+    const g = diagnose(drifting, DEFAULT_PALETTE).grid;
+    expect(g.cellX).toBeGreaterThan(12);
+    expect(g.cellX).toBeLessThan(13);
+    expect(g.cellY).toBeGreaterThan(12);
+    expect(g.cellY).toBeLessThan(13);
   });
 });
 

@@ -51,8 +51,10 @@ function resultant(posE: [number, number][], p: number): [number, number] {
 }
 
 /** 한 축의 칸 크기 추정 → [주기, 오프셋]. 못 찾으면 주기 1 */
+const posOf = (energy: number[]) => energy.flatMap((e, x) => (e > 0 ? [[x, e] as [number, number]] : []));
+
 function axisPeriod(energy: number[]): [number, number] {
-  const posE = energy.flatMap((e, x) => (e > 0 ? [[x, e] as [number, number]] : []));
+  const posE = posOf(energy);
   if (posE.length < 4) return [1, 0]; // 경계 2~3개는 어떤 주기에든 우연히 딱 맞을 수 있다
   const top = Math.min(MAX_CELL, energy.length / 2);
   const best: [number, number, number][] = [];
@@ -74,13 +76,44 @@ function axisPeriod(energy: number[]): [number, number] {
   return [p, off];
 }
 
-function estimateGrid(px: number[], w: number, h: number): Grid {
+/**
+ * 실제 AI 이미지는 칸이 12px, 13px처럼 들쭉날쭉해 한 주기·한 오프셋으로 딱 맞지 않는다(docs/개선기록/004).
+ * 주기로 대략 칸 크기를 잡고, 앞 경계에서 0.7~1.3칸 사이의 가장 강한 경계로 한 칸씩 따라간다.
+ * 첫 칸은 (0, 1.3칸] 안에서 찾는다. 경계가 없으면(투명한 여백 등) 전체 격자 위상(off + k·p)의 다음 자리로 건너뛴다.
+ */
+function cuts(energy: number[], p: number, off: number): number[] {
+  const n = energy.length;
+  if (p <= 1) return Array.from({ length: n + 1 }, (_, i) => i);
+  // 흐림이 남긴 칸 안의 약한 경계는 무시한다: 보통 경계(상위 25%)의 1/4보다 약하면 경계가 아니다
+  const strong = energy.filter((e) => e > 0).sort((a, b) => a - b);
+  const floor = (strong[Math.floor(strong.length * 0.75)] ?? 0) / 4;
+  const out = [0];
+  for (let cur = 0; ; ) {
+    const lo = Math.max(cur + 1, Math.ceil(cur + (cur === 0 ? 0 : 0.7) * p));
+    const hi = Math.min(n - 1, Math.floor(cur + 1.3 * p));
+    if (lo > hi) break;
+    let next = -1;
+    for (let i = lo; i <= hi; i++) if (energy[i] > Math.max(floor, next < 0 ? 0 : energy[next])) next = i;
+    if (next < 0) next = Math.round(off + Math.ceil((cur + 0.5 * p - off) / p) * p);
+    if (next >= n) break;
+    out.push(next);
+    cur = next;
+  }
+  out.push(n);
+  return out;
+}
+
+function analyze(px: number[], w: number, h: number) {
   const ex = Array<number>(w).fill(0), ey = Array<number>(h).fill(0);
   for (let y = 0; y < h; y++) nmsAdd(ex, Array.from({ length: w - 1 }, (_, i) => diff(px[y * w + i], px[y * w + i + 1])), 1);
   for (let x = 0; x < w; x++) nmsAdd(ey, Array.from({ length: h - 1 }, (_, i) => diff(px[i * w + x], px[(i + 1) * w + x])), 1);
-  const [cellX, offsetX] = axisPeriod(ex);
-  const [cellY, offsetY] = axisPeriod(ey);
-  return { cellX, cellY, offsetX, offsetY };
+  let [cellX, offsetX] = axisPeriod(ex);
+  let [cellY, offsetY] = axisPeriod(ey);
+  // 픽셀아트 칸은 정사각형이다. 한 방향만 찾았으면 다른 방향도 같은 크기로 본다
+  if (cellX > 1 && cellY === 1) [cellY, offsetY] = [cellX, resultant(posOf(ey), cellX)[1]];
+  if (cellY > 1 && cellX === 1) [cellX, offsetX] = [cellY, resultant(posOf(ex), cellY)[1]];
+  const grid: Grid = { cellX, cellY, offsetX, offsetY };
+  return { grid, cutsX: cuts(ex, cellX, offsetX), cutsY: cuts(ey, cellY, offsetY) };
 }
 
 const pixels = (img: Rgba) => Array.from({ length: img.width * img.height }, (_, i) => pack(img.data, i * 4));
@@ -116,7 +149,7 @@ export function diagnose(img: Rgba, palette: Palette): Diagnosis {
     if (a < 255) semi++;
     if (!inPalette.has(p >>> 8)) off++;
   }
-  return { width: img.width, height: img.height, colors: colors.size, semiTransparent: semi, offPalette: off, grid: estimateGrid(px, img.width, img.height) };
+  return { width: img.width, height: img.height, colors: colors.size, semiTransparent: semi, offPalette: off, grid: analyze(px, img.width, img.height).grid };
 }
 
 /**
@@ -141,40 +174,39 @@ export function fixImage(img: Rgba, palette: Palette, alphaCut = 128): { sprite:
     return key;
   });
 
-  const { cellX: gx, cellY: gy, offsetX: ox, offsetY: oy } = estimateGrid(px, w, h);
-  const cellOf = (v: number, g: number, o: number) => (g > 1 ? (v + 0.5 - o) / g : v + 0.5);
-  const votes = new Map<string, Map<string, number>>();
-  const xs = new Set<number>(), ys = new Set<number>();
-  for (let y = 0; y < h; y++) {
-    const fy = cellOf(y, gy, oy), cy = Math.floor(fy);
-    ys.add(cy);
+  const { grid: g, cutsX, cutsY } = analyze(px, w, h);
+  // 좌표 → 칸 번호, 칸 가운데 절반이면 3표 (흐린 테두리보다 믿을 만하다)
+  const index = (cs: number[], n: number) => {
+    const at = new Int32Array(n), inner = new Uint8Array(n);
+    for (let c = 0; c < cs.length - 1; c++)
+      for (let v = cs[c]; v < cs[c + 1]; v++) {
+        at[v] = c;
+        const f = (v + 0.5 - cs[c]) / (cs[c + 1] - cs[c]);
+        inner[v] = f >= 0.25 && f < 0.75 ? 1 : 0;
+      }
+    return { at, inner };
+  };
+  const X = index(cutsX, w), Y = index(cutsY, h);
+  const nx = cutsX.length - 1, ny = cutsY.length - 1;
+  const votes = Array.from({ length: nx * ny }, () => new Map<string, number>());
+  for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
-      const fx = cellOf(x, gx, ox), cx = Math.floor(fx);
-      xs.add(cx);
-      const inner = fx - cx >= 0.25 && fx - cx < 0.75 && fy - cy >= 0.25 && fy - cy < 0.75;
-      const v = votes.get(`${cx},${cy}`) ?? new Map<string, number>();
+      const v = votes[Y.at[y] * nx + X.at[x]];
       const k = snapped[y * w + x];
-      v.set(k, (v.get(k) ?? 0) + (inner ? 3 : 1));
-      votes.set(`${cx},${cy}`, v);
+      v.set(k, (v.get(k) ?? 0) + (X.inner[x] && Y.inner[y] ? 3 : 1));
     }
-  }
-  const colsX = [...xs].sort((a, b) => a - b), rowsY = [...ys].sort((a, b) => a - b);
-  let grid = rowsY.map((cy) =>
-    colsX.map((cx) => {
-      const v = votes.get(`${cx},${cy}`)!;
-      return [...v].reduce((a, b) => (b[1] > a[1] ? b : a))[0];
-    }),
+  let grid = Array.from({ length: ny }, (_, cy) =>
+    Array.from({ length: nx }, (_, cx) => [...votes[cy * nx + cx]].reduce((a, b) => (b[1] > a[1] ? b : a))[0]),
   );
-  // 가장자리에 걸친 반쪽 칸 줄이 전부 투명이면 잘라 낸다
-  const count = (n: number, g: number, o: number, c: number) => Array.from({ length: n }, (_, v) => Math.floor(cellOf(v, g, o))).filter((x) => x === c).length;
-  const full = (g: number) => (g > 1 ? Math.round(g) : 1);
+  // 가장자리에 걸친 반쪽 칸(0.75칸보다 좁은) 줄이 전부 투명이면 잘라 낸다. 칸이 들쭉날쭉해 한 칸보다 조금 좁은 건 온전한 칸이다
+  const narrow = (cs: number[], c: number, p: number) => p > 1 && cs[c + 1] - cs[c] < 0.75 * p;
   const emptyRow = (r: string[]) => r.every((k) => k === TRANSPARENT);
   const emptyCol = (i: number) => grid.every((r) => r[i] === TRANSPARENT);
-  const cut = { top: 0, bottom: grid.length, left: 0, right: colsX.length };
-  if (count(h, gy, oy, rowsY[0]) < full(gy) && emptyRow(grid[0])) cut.top = 1;
-  if (count(h, gy, oy, rowsY.at(-1)!) < full(gy) && emptyRow(grid.at(-1)!)) cut.bottom--;
-  if (count(w, gx, ox, colsX[0]) < full(gx) && emptyCol(0)) cut.left = 1;
-  if (count(w, gx, ox, colsX.at(-1)!) < full(gx) && emptyCol(colsX.length - 1)) cut.right--;
+  const cut = { top: 0, bottom: ny, left: 0, right: nx };
+  if (narrow(cutsY, 0, g.cellY) && emptyRow(grid[0])) cut.top = 1;
+  if (narrow(cutsY, ny - 1, g.cellY) && emptyRow(grid[ny - 1])) cut.bottom--;
+  if (narrow(cutsX, 0, g.cellX) && emptyCol(0)) cut.left = 1;
+  if (narrow(cutsX, nx - 1, g.cellX) && emptyCol(nx - 1)) cut.right--;
   grid = grid.slice(cut.top, cut.bottom).map((r) => r.slice(cut.left, cut.right));
 
   const rows = grid.map((r) => r.join(""));
@@ -183,7 +215,7 @@ export function fixImage(img: Rgba, palette: Palette, alphaCut = 128): { sprite:
     sprite,
     report: {
       from: { width: w, height: h },
-      cell: { x: gx, y: gy },
+      cell: { x: g.cellX, y: g.cellY },
       colorsBefore: new Set(px.filter(Boolean)).size,
       colorsAfter: new Set(rows.join("").replaceAll(TRANSPARENT, "")).size,
       movedPixels: moved,
