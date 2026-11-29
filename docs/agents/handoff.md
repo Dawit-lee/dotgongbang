@@ -19,11 +19,16 @@
 - 이슈 트래커: 로컬 마크다운(`.scratch/`) — 추천값(미확정). 공개 GitHub 레포를 만들면 GitHub Issues로 바꾸는 것을 검토.
 
 ### 남은 일
-- 공개 GitHub 레포 만들기와 첫 push (사용자 확인 필요).
+- (완료) 공개 레포 https://github.com/Dawit-lee/dotgongbang 생성, 첫 커밋 `656f22c` push, 첫 CI 통과 (1분 17초).
+  - CI 경고: checkout·setup-node·pnpm action v4가 Node 20 대상이라 deprecated 경고가 뜬다. 지금은 통과하므로 나중에 새 버전으로 올린다.
 - Vercel 연결과 첫 배포 (사용자가 Vercel 로그인 필요, `vercel` CLI 없음).
-- 12/1: 팔레트, 격자 코드 파서·렌더러, 아트 검사 ① (TDD).
+- (11-29 완료) 아트 검사 ① 1차: `src/pixel/` — `palette.ts`(시작용 16색, 미확정), `grid.ts`(파서·RGBA 렌더), `checkArt.ts`(크기·외곽선·단색 덩어리 = 불합격, 더블 픽셀·빛 방향·디더링·외톨이 = 경고), `cli.ts`(`pnpm check:art`). 테스트 14개. 첫 개선기록 `docs/개선기록/001`.
+  - 빠진 것: 재기(계단) 검사(코드에 shortcut 주석), 색 수 검사(팔레트가 16색이라 지금은 의미 없음).
+  - `package.json`에 `"type": "module"`, tsconfig에 `allowImportingTsExtensions` 추가(Node가 TS를 바로 실행하도록). `src/pixel` 안은 `.ts` 확장자로 import한다.
+- 다음: 애니메이션 검사 ② (프레임 묶음: 캔버스·발 기준선·가로 중심·몸 키·시작·끝 프레임).
+- 사용자가 Vercel 인증까지 함(11-29). Import → Deploy 뒤 주소를 받아 README에 넣는다.
 - LLM이 16×16 격자 코드를 얼마나 잘 그리는지 몇 장 시험. `ANTHROPIC_API_KEY`는 사용자가 `.env.local`에 넣는다.
 - 정할 것: 팔레트, 서비스 이름.
 
 ### 커밋 안 한 파일
-- `git init`만 했고 커밋은 아직 없다. 모든 파일이 커밋 전.
+- 검사기 작업 전체와 이 인계 문서가 커밋 전 (아래 git status).
