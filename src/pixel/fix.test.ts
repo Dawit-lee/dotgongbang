@@ -144,6 +144,12 @@ describe("fixImage (자동 교정)", () => {
     expect(report.colorsAfter).toBeLessThanOrEqual(9);
   });
 
+  it("교정 결과가 원본의 어느 영역인지 알려 준다 (겹쳐 보기 정렬용, PR #20 리뷰)", () => {
+    // 2px 밀린 4배 그림: 왼쪽 위 2px 반쪽 칸은 잘리고 64×64 영역이 16×16이 된다
+    expect(fixImage(fake, DEFAULT_PALETTE).report.area).toEqual({ x: 2, y: 2, width: 64, height: 64 });
+    expect(fixImage(original, DEFAULT_PALETTE).report.area).toEqual({ x: 0, y: 0, width: 16, height: 16 });
+  });
+
   it("이미 깨끗한 그림은 그대로 둔다", () => {
     expect(fixImage(original, DEFAULT_PALETTE).sprite.rows).toEqual(hero.rows);
   });

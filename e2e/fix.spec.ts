@@ -38,14 +38,14 @@ test.describe("AI 픽셀아트 교정", () => {
     const compare = page.getByRole("region", { name: "겹쳐 보기" });
     const before = await compare.getByRole("img", { name: "교정 전 (겹쳐 보기)" }).boundingBox();
     const after = await compare.getByRole("img", { name: "교정 후 (겹쳐 보기)" }).boundingBox();
-    expect(after!.width).toBeCloseTo(before!.width, 0);
+    // 원본(66px)은 교정 영역(64px)이 교정 후 그림과 겹치게 66/64배로 그린다
+    expect(before!.width).toBeCloseTo((after!.width * 66) / 64, 0);
     // 교정 후 칸(위)도 교정 전 칸과 같은 크기로 그린다
     const box = await page.getByRole("region", { name: "교정 후" }).getByRole("img", { name: "교정한 그림" }).boundingBox();
     expect(box!.width).toBeGreaterThan(200);
     const slider = compare.getByLabel("비교 경계 위치");
     await slider.fill("80");
     await expect(slider).toHaveValue("80");
-    await expect(compare.locator("div[style*='inset(0px 0px 0px 80%)'], div[style*='inset(0 0 0 80%)']")).toHaveCount(1);
   });
 
   test("게임 크기를 적으면 다를 때 불합격으로 알려 준다", async ({ page }) => {

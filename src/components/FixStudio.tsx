@@ -199,7 +199,7 @@ export function FixStudio({ example }: { example: Game }) {
             </section>
           </div>
 
-          {result.sprite.width > 0 && <CompareView src={src.url} sprite={result.sprite} palette={palette.colors} />}
+          {result.sprite.width > 0 && <CompareView src={src.url} sprite={result.sprite} palette={palette.colors} report={result.report} />}
 
           <section aria-label="아트 검사 결과" className="rounded-2xl border border-hairline p-5">
             <h3 className="mb-2 font-semibold">아트 검사 ① {fails.length ? `불합격 ${fails.length}건` : result.issues.length ? `통과 (경고 ${result.issues.length}건)` : "통과"}</h3>

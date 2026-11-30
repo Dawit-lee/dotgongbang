@@ -16,6 +16,7 @@ export type FixReport = {
   movedPixels: number; // 팔레트 색으로 바뀐 원본 픽셀 수
   worstDistance: number; // 바뀐 색 중 가장 먼 거리 (RGB)
   semiTransparent: number;
+  area: { x: number; y: number; width: number; height: number }; // 교정 결과가 차지하는 원본 영역(px). 잘라 낸 가장자리는 빠진다
 };
 
 const MAX_CELL = 32; // AI 이미지는 1024px에 32칸 그림처럼 칸이 크다 (인생싸움은 16)
@@ -230,6 +231,7 @@ export function fixImage(img: Rgba, palette: Palette, alphaCut = 128): { sprite:
       movedPixels: moved,
       worstDistance: Math.round(worst),
       semiTransparent: semi,
+      area: { x: cutsX[cut.left], y: cutsY[cut.top], width: cutsX[cut.right] - cutsX[cut.left], height: cutsY[cut.bottom] - cutsY[cut.top] },
     },
   };
 }
