@@ -8,6 +8,7 @@ import { toRGBA, type Sprite } from "@/pixel/grid.ts";
 import { DEFAULT_PALETTE, parsePalette, type Palette } from "@/pixel/palette.ts";
 import { CompareView } from "./CompareView";
 import { GamePlayer } from "./GamePlayer";
+import { PrescriptionPanel } from "./PrescriptionPanel";
 import { ShareButton } from "./ShareButton";
 import { SpriteCanvas } from "./SpriteCanvas";
 
@@ -214,6 +215,19 @@ export function FixStudio({ example }: { example: Game }) {
             </ul>
             <p className="mt-2 text-xs text-stone">외톨이 픽셀·명암 같은 그림 자체의 문제는 자동으로 고치지 않습니다. 위치를 보고 손으로 고치거나 다시 생성하세요.</p>
           </section>
+
+          {result.sprite.width > 0 && (
+            <PrescriptionPanel
+              key={`${src.url}|${palette.name}|${target}`}
+              request={{
+                name: src.name,
+                palette: palette.colors,
+                rows: result.sprite.rows,
+                before: { width: result.before.width, height: result.before.height, colors: result.before.colors, semiTransparent: result.before.semiTransparent, offPalette: result.before.offPalette, cell: result.before.grid.cellX },
+                issues: result.issues,
+              }}
+            />
+          )}
 
           {preview && (
             <section aria-label="게임 미리보기" className="flex flex-col gap-3">

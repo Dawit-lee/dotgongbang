@@ -40,6 +40,7 @@ AI가 만든 픽셀아트 이미지를 규칙으로 진단하고 게임에 맞�
 ## 에이전트 (LLM)
 
 - `src/agent/loop.ts`가 시도 → 스펙 → 그림 → 플레이 검사를 돌린다. 떨어지면 이유를 돌려주고 최대 3번.
+- AI 처방: `src/agent/prescribe.ts`(입력 검증·프롬프트) + `claudePrescriber`(claude.ts) + `/api/prescribe`. 한 번 묻고 끝, effort low.
 - `src/agent/claude.ts`만 Claude API를 부른다. 모델 `claude-opus-5-5`, 구조화 출력(json_schema), 스트리밍, 거절 시 서버 쪽 대체 모델(`fallbacks: "default"`).
 - 시스템 프롬프트의 규칙 숫자는 검사기 코드(`LIMITS`, 팔레트)에서 가져온다. 프롬프트에 숫자를 손으로 적지 않는다.
 - 로컬 실행에는 `.env.local`에 `ANTHROPIC_API_KEY`가 필요하다. 키는 사용자가 넣는다.
