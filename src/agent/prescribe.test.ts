@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { RULES } from "../pixel/checkArt.ts";
 import { DEFAULT_PALETTE } from "../pixel/palette.ts";
-import { buildPrescribeText, PRESCRIBE_LIMITS, PRESCRIPTION_SCHEMA, SYSTEM_PROMPT, validatePrescribeInput } from "./prescribe.ts";
+import { buildPrescribeText, isPrescription, PRESCRIBE_LIMITS, PRESCRIPTION_SCHEMA, SYSTEM_PROMPT, validatePrescribeInput } from "./prescribe.ts";
 
 const input = {
   name: "주인공",
@@ -61,4 +61,15 @@ describe("시스템 프롬프트와 스키마", () => {
   it("처방은 요약·다시 생성 프롬프트·피할 것·손볼 곳을 모두 요구한다", () => {
     expect(PRESCRIPTION_SCHEMA.required).toEqual(["summary", "prompt", "avoid", "fixes"]);
   });
+});
+
+describe("isPrescription (Claude 응답 모양 확인, PR #21 리뷰)", () => {
+  const ok = { summary: "s", prompt: "p", avoid: "a", fixes: [{ where: "w", problem: "p", how: "h" }] };
+  it("모양이 맞으면 참", () => expect(isPrescription(ok)).toBe(true));
+  it.each([
+    ["fixes 없음", { ...ok, fixes: undefined }],
+    ["fixes 항목이 글자", { ...ok, fixes: ["지우세요"] }],
+    ["prompt가 숫자", { ...ok, prompt: 1 }],
+    ["null", null],
+  ])("%s면 거짓", (_, v) => expect(isPrescription(v)).toBe(false));
 });

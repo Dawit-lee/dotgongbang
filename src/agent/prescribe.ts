@@ -45,6 +45,15 @@ export const SYSTEM_PROMPT = `너는 게임용 픽셀아트 감독이다. AI 이
 - fixes: 지금 그림에서 손볼 곳. where는 "6칸 11줄"처럼 좌표나 부위, problem과 how는 한국어 한 문장. 검사 결과에 위치가 있으면 그대로 쓴다. 최대 6개.
 - 근거 없는 칭찬이나 일반론은 쓰지 않는다.`;
 
+/** Claude 응답 모양 확인. 구조화 출력이 보통 보장하지만, 대체 모델 경로도 있어 화면에 넘기기 전에 본다 */
+export function isPrescription(v: unknown): v is Prescription {
+  const str = (x: unknown) => typeof x === "string";
+  return (
+    typeof v === "object" && v !== null && str((v as Prescription).summary) && str((v as Prescription).prompt) && str((v as Prescription).avoid) &&
+    Array.isArray((v as Prescription).fixes) && (v as Prescription).fixes.every((f) => typeof f === "object" && f !== null && str(f.where) && str(f.problem) && str(f.how))
+  );
+}
+
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const BEFORE_KEYS = ["width", "height", "colors", "semiTransparent", "offPalette", "cell"] as const;
 

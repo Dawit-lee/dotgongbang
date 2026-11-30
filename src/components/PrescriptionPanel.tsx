@@ -1,15 +1,25 @@
 "use client";
 
 import { useState } from "react";
-import type { PrescribeInput, Prescription } from "@/agent/prescribe.ts";
+import { PRESCRIBE_LIMITS, type PrescribeInput, type Prescription } from "@/agent/prescribe.ts";
 import { toRGBA } from "@/pixel/grid.ts";
 
 type State = { at: "idle" | "loading" } | { at: "done"; p: Prescription } | { at: "error"; message: string };
 
-/** 교정한 그림을 512px 안으로 키운 PNG(base64). 캔버스가 없는 환경(테스트)에서는 빼고 격자 코드만 보낸다 */
-async function pngBase64({ rows, palette }: Pick<PrescribeInput, "rows" | "palette">): Promise<string | undefined> {
+/** 교정한 그림을 512px 안으로 키운 PNG(base64). 서버 한도를 넘으면 배율을 줄이고, 1배도 넘거나 캔버스가 없으면(테스트) 빼고 격자 코드만 보낸다 */
+async function pngBase64(sprite: Pick<PrescribeInput, "rows" | "palette">): Promise<string | undefined> {
+  const w = sprite.rows[0].length, h = sprite.rows.length;
+  for (let k = Math.max(1, Math.floor(512 / Math.max(w, h))); k >= 1; k = Math.floor(k / 2)) {
+    const png = await scaledPng(sprite, k);
+    if (!png) return undefined;
+    if (png.length <= PRESCRIBE_LIMITS.imageChars) return png;
+    if (k === 1) return undefined;
+  }
+}
+
+async function scaledPng({ rows, palette }: Pick<PrescribeInput, "rows" | "palette">, k: number): Promise<string | undefined> {
   try {
-    const w = rows[0].length, h = rows.length, k = Math.max(1, Math.floor(512 / Math.max(w, h)));
+    const w = rows[0].length, h = rows.length;
     const src = new OffscreenCanvas(w, h);
     src.getContext("2d")!.putImageData(new ImageData(toRGBA({ width: w, height: h, rows }, palette), w, h), 0, 0);
     const big = new OffscreenCanvas(w * k, h * k);
@@ -35,7 +45,8 @@ export function PrescriptionPanel({ request }: { request: Omit<PrescribeInput, "
       const image = await pngBase64(request);
       const res = await fetch("/api/prescribe", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...request, image }) });
       const body = await res.json().catch(() => null);
-      setState(res.ok ? { at: "done", p: body } : { at: "error", message: body?.error ?? `서버 오류 (${res.status})` });
+      const why = Array.isArray(body?.errors) && body.errors.length ? ` (${body.errors.join(" / ")})` : "";
+      setState(res.ok ? { at: "done", p: body } : { at: "error", message: (body?.error ?? `서버 오류 (${res.status})`) + why });
     } catch {
       setState({ at: "error", message: "연결이 끊겼습니다. 다시 시도해 주세요" });
     }

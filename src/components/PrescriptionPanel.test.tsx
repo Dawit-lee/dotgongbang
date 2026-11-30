@@ -70,6 +70,13 @@ describe("PrescriptionPanel", () => {
     expect(screen.getByRole("button", { name: "AI 처방 받기" })).toBeEnabled();
   });
 
+  it("검증에 떨어지면 서버가 준 이유 목록도 보여 준다 (PR #21 리뷰)", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => json({ error: "처방할 수 없는 내용입니다", errors: ["image: PNG base64 400,000자 이하"] }, 400)));
+    render(<PrescriptionPanel request={request} />);
+    await userEvent.click(screen.getByRole("button", { name: "AI 처방 받기" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("처방할 수 없는 내용입니다 (image: PNG base64 400,000자 이하)");
+  });
+
   it("연결이 끊기면 알린다", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => Promise.reject(new TypeError("Failed to fetch"))));
     render(<PrescriptionPanel request={request} />);

@@ -15,7 +15,10 @@ export const MODEL = "claude-opus-5-5";
 function fatal(e: unknown): never {
   if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError)
     throw new FatalError("API 키가 틀렸거나 이 모델을 쓸 권한이 없습니다");
-  if (e instanceof Anthropic.BadRequestError) throw new FatalError(`요청이 거부됐습니다: ${e.message}`);
+  if (e instanceof Anthropic.BadRequestError) {
+    console.error("Claude 요청 거부:", e.message); // 원문(모델·요청 구조)은 서버 로그에만 남긴다
+    throw new FatalError("Claude가 요청을 거부했습니다. 다른 그림이나 설명으로 다시 해 주세요");
+  }
   throw e;
 }
 

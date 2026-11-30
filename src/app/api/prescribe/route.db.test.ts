@@ -11,11 +11,12 @@ vi.mock("@/db/client.ts", () => ({ db: () => sql }));
 const prescription = { summary: "흐림과 외톨이 픽셀이 문제", prompt: "16x16 pixel art sprite", avoid: "blur, gradient", fixes: [{ where: "6칸 11줄", problem: "외톨이", how: "지운다" }] };
 const calls: unknown[] = [];
 let fail: Error | null = null;
+let bad = false;
 vi.mock("@/agent/claude.ts", () => ({
   claudePrescriber: () => async (input: unknown) => {
     calls.push(input);
     if (fail) throw fail;
-    return prescription;
+    return bad ? { summary: "모양이 틀림" } : prescription;
   },
 }));
 
@@ -92,6 +93,14 @@ describe.skipIf(!TEST_DATABASE_URL)("POST /api/prescribe: 처방 (실제 Postgre
     const res = await post(body);
     expect(res.status).toBe(502);
     expect((await res.json()).error).toContain(text);
+  });
+
+  it("Claude 응답 모양이 틀리면 502 (화면이 깨지지 않게, PR #21 리뷰)", async () => {
+    vi.stubEnv("ANTHROPIC_API_KEY", "test");
+    bad = true;
+    const res = await post(body);
+    bad = false;
+    expect(res.status).toBe(502);
   });
 
   it("저장소가 없으면 503 (Claude를 부르지 않는다)", async () => {
