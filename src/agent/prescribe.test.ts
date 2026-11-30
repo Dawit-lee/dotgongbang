@@ -58,6 +58,10 @@ describe("시스템 프롬프트와 스키마", () => {
     expect(SYSTEM_PROMPT).toContain(`${RULES.maxBlobRatio * 100}%`);
   });
 
+  it("프롬프트의 색은 받은 팔레트 hex만 쓰라고 한다 (#22)", () => {
+    expect(SYSTEM_PROMPT).toContain("받은 팔레트에 있는 hex만");
+  });
+
   it("처방은 요약·다시 생성 프롬프트·피할 것·손볼 곳을 모두 요구한다", () => {
     expect(PRESCRIPTION_SCHEMA.required).toEqual(["summary", "prompt", "avoid", "fixes"]);
   });
