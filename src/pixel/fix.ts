@@ -16,6 +16,7 @@ export type FixReport = {
   movedPixels: number; // 팔레트 색으로 바뀐 원본 픽셀 수
   worstDistance: number; // 바뀐 색 중 가장 먼 거리 (RGB)
   semiTransparent: number;
+  area: { x: number; y: number; width: number; height: number }; // 교정 결과가 차지하는 원본 영역(px). 잘라 낸 가장자리는 빠진다
 };
 
 const MAX_CELL = 32; // AI 이미지는 1024px에 32칸 그림처럼 칸이 크다 (인생싸움은 16)
@@ -137,6 +138,15 @@ function nearest(palette: Palette) {
   };
 }
 
+/** 원래 색으로 격자를 찾고, 못 찾으면 팔레트로 묶은 그림에서 다시 찾는다. 색 잡음이 모든 픽셀 사이에 가짜 경계를 만드는 AI 그림용 */
+function findGrid(px: number[], w: number, h: number, palette: Palette) {
+  const found = analyze(px, w, h);
+  if (found.grid.cellX > 1) return found;
+  const near = nearest(palette);
+  const packed = new Map(palette.map((c) => [c.key, ((rgb(c.hex)[0] << 24) | (rgb(c.hex)[1] << 16) | (rgb(c.hex)[2] << 8) | 255) >>> 0]));
+  return analyze(px.map((p) => (!p || (p & 255) < 128 ? 0 : packed.get(near(p).key)!)), w, h);
+}
+
 export function diagnose(img: Rgba, palette: Palette): Diagnosis {
   const px = pixels(img);
   const inPalette = new Set(palette.map((c) => (rgb(c.hex)[0] << 16) | (rgb(c.hex)[1] << 8) | rgb(c.hex)[2]));
@@ -149,7 +159,7 @@ export function diagnose(img: Rgba, palette: Palette): Diagnosis {
     if (a < 255) semi++;
     if (!inPalette.has(p >>> 8)) off++;
   }
-  return { width: img.width, height: img.height, colors: colors.size, semiTransparent: semi, offPalette: off, grid: analyze(px, img.width, img.height).grid };
+  return { width: img.width, height: img.height, colors: colors.size, semiTransparent: semi, offPalette: off, grid: findGrid(px, img.width, img.height, palette).grid };
 }
 
 /**
@@ -174,7 +184,7 @@ export function fixImage(img: Rgba, palette: Palette, alphaCut = 128): { sprite:
     return key;
   });
 
-  const { grid: g, cutsX, cutsY } = analyze(px, w, h);
+  const { grid: g, cutsX, cutsY } = findGrid(px, w, h, palette);
   // 좌표 → 칸 번호, 칸 가운데 절반이면 3표 (흐린 테두리보다 믿을 만하다)
   const index = (cs: number[], n: number) => {
     const at = new Int32Array(n), inner = new Uint8Array(n);
@@ -221,6 +231,7 @@ export function fixImage(img: Rgba, palette: Palette, alphaCut = 128): { sprite:
       movedPixels: moved,
       worstDistance: Math.round(worst),
       semiTransparent: semi,
+      area: { x: cutsX[cut.left], y: cutsY[cut.top], width: cutsX[cut.right] - cutsX[cut.left], height: cutsY[cut.bottom] - cutsY[cut.top] },
     },
   };
 }

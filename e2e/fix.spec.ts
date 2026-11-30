@@ -10,7 +10,7 @@ test.describe("AI 픽셀아트 교정", () => {
     const errors: string[] = [];
     page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
     page.on("pageerror", (e) => errors.push(e.message));
-    await page.getByRole("button", { name: /예시 AI 이미지로 해 보기/ }).click();
+    await page.getByRole("button", { name: "4배 흐림" }).click();
 
     const before = page.getByRole("region", { name: "교정 전" });
     await expect(before).toContainText("66×66");
@@ -26,17 +26,39 @@ test.describe("AI 픽셀아트 교정", () => {
     expect(errors).toEqual([]);
   });
 
+  test("칸이 흔들리고 색 잡음이 낀 예시도 16×16으로 고쳐 합격한다 (#18)", async ({ page }) => {
+    await page.getByRole("button", { name: "칸 흔들림 + 색 잡음" }).click();
+    await expect(page.getByRole("region", { name: "교정 전" })).toContainText("215×215");
+    await expect(page.getByRole("region", { name: "교정 후" })).toContainText("교정 후 · 16×16");
+    await expect(page.getByRole("region", { name: "교정 후" })).toContainText("게임에 넣을 수 있음");
+  });
+
+  test("겹쳐 보기: 교정 후 그림을 교정 전과 같은 크기로 겹치고, 슬라이더로 경계를 옮긴다 (#18)", async ({ page }) => {
+    await page.getByRole("button", { name: "4배 흐림" }).click();
+    const compare = page.getByRole("region", { name: "겹쳐 보기" });
+    const before = await compare.getByRole("img", { name: "교정 전 (겹쳐 보기)" }).boundingBox();
+    const after = await compare.getByRole("img", { name: "교정 후 (겹쳐 보기)" }).boundingBox();
+    // 원본(66px)은 교정 영역(64px)이 교정 후 그림과 겹치게 66/64배로 그린다
+    expect(before!.width).toBeCloseTo((after!.width * 66) / 64, 0);
+    // 교정 후 칸(위)도 교정 전 칸과 같은 크기로 그린다
+    const box = await page.getByRole("region", { name: "교정 후" }).getByRole("img", { name: "교정한 그림" }).boundingBox();
+    expect(box!.width).toBeGreaterThan(200);
+    const slider = compare.getByLabel("비교 경계 위치");
+    await slider.fill("80");
+    await expect(slider).toHaveValue("80");
+  });
+
   test("게임 크기를 적으면 다를 때 불합격으로 알려 준다", async ({ page }) => {
-    await page.getByRole("button", { name: /예시 AI 이미지로 해 보기/ }).click();
+    await page.getByRole("button", { name: "4배 흐림" }).click();
     await page.getByLabel("게임 크기").fill("32x32");
     await expect(page.getByRole("region", { name: "아트 검사 결과" })).toContainText("크기 16×16 (기대 32×32)");
   });
 
   test("PNG 내려받기는 1배 PNG 파일을 준다", async ({ page }) => {
-    await page.getByRole("button", { name: /예시 AI 이미지로 해 보기/ }).click();
+    await page.getByRole("button", { name: "4배 흐림" }).click();
     const download = page.waitForEvent("download");
     await page.getByRole("button", { name: "PNG 내려받기 (1배)" }).click();
-    expect((await download).suggestedFilename()).toBe("예시_AI_주인공_교정.png");
+    expect((await download).suggestedFilename()).toBe("예시_4배흐림_교정.png");
   });
 
   test("이미지가 아닌 파일과 틀린 팔레트는 이유를 알려 준다", async ({ page }) => {

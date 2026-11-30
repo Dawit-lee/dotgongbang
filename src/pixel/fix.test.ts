@@ -101,6 +101,28 @@ describe("실제 AI 이미지처럼 칸 크기가 들쭉날쭉할 때 (docs/개�
   });
 });
 
+describe("색 잡음이 낀 AI 그림 (압축·미세한 색 차이, #18)", () => {
+  // 결정적인 잡음: 픽셀마다 RGB를 ±10 안에서 흔든다
+  const noisy = (() => {
+    const img = driftingAiImage(original, [12, 13, 12, 13, 13], [13, 12, 12, 13]);
+    let seed = 7;
+    const rand = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) % 21) - 10;
+    const data = img.data.map((v, i) => (i % 4 === 3 || img.data[i - (i % 4) + 3] === 0 ? v : v + rand()));
+    return { ...img, data: new Uint8ClampedArray(data) };
+  })();
+
+  it("잡음이 경계를 덮어도 팔레트로 묶은 뒤 다시 찾아 16×16으로 90% 이상 되돌린다", () => {
+    const { sprite } = fixImage(noisy, DEFAULT_PALETTE);
+    expect([sprite.width, sprite.height]).toEqual([16, 16]);
+    const same = sprite.rows.join("").split("").filter((ch, i) => ch === hero.rows.join("")[i]).length;
+    expect(same / 256).toBeGreaterThanOrEqual(0.9);
+  });
+
+  it("진단도 같은 격자를 보여 준다", () => {
+    expect(diagnose(noisy, DEFAULT_PALETTE).grid.cellX).toBeGreaterThan(12);
+  });
+});
+
 describe("격자 추정의 한계", () => {
   it("경계가 적은 단순한 그림(색 경계 3개)은 우연히 주기에 맞아도 격자로 보지 않는다", () => {
     // 가로 12칸: KKK BBB KKK BBB → 세로 경계 3개, 3칸 주기에 딱 맞는다
@@ -120,6 +142,12 @@ describe("fixImage (자동 교정)", () => {
     // 흐림으로 수백 색이던 것이 팔레트 몇 색으로 줄어든다 (경계에서 한두 색이 섞여 원본 7색보다 조금 많을 수 있다)
     expect(report.colorsBefore).toBeGreaterThan(100);
     expect(report.colorsAfter).toBeLessThanOrEqual(9);
+  });
+
+  it("교정 결과가 원본의 어느 영역인지 알려 준다 (겹쳐 보기 정렬용, PR #20 리뷰)", () => {
+    // 2px 밀린 4배 그림: 왼쪽 위 2px 반쪽 칸은 잘리고 64×64 영역이 16×16이 된다
+    expect(fixImage(fake, DEFAULT_PALETTE).report.area).toEqual({ x: 2, y: 2, width: 64, height: 64 });
+    expect(fixImage(original, DEFAULT_PALETTE).report.area).toEqual({ x: 0, y: 0, width: 16, height: 16 });
   });
 
   it("이미 깨끗한 그림은 그대로 둔다", () => {
