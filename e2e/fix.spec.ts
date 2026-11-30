@@ -48,6 +48,22 @@ test.describe("AI 픽셀아트 교정", () => {
     await expect(slider).toHaveValue("80");
   });
 
+  test("AI 처방: 진단을 보내고 다시 생성할 프롬프트와 손볼 곳을 보여 준다 (API는 가로챔, #19)", async ({ page }) => {
+    let sent: { name?: string; rows?: string[]; image?: string } = {};
+    await page.route("/api/prescribe", async (route) => {
+      sent = route.request().postDataJSON();
+      await route.fulfill({ json: { summary: "흐림으로 눈이 뭉개졌습니다", prompt: "16x16 pixel art sprite, solid pixels", avoid: "blur, gradient", fixes: [{ where: "6칸 11줄", problem: "외톨이 픽셀", how: "지웁니다" }] } });
+    });
+    await page.getByRole("button", { name: "4배 흐림" }).click();
+    await page.getByRole("button", { name: "AI 처방 받기" }).click();
+    const result = page.getByRole("region", { name: "AI 처방 결과" });
+    await expect(result).toContainText("흐림으로 눈이 뭉개졌습니다");
+    await expect(result.getByLabel("다시 생성할 프롬프트")).toHaveText("16x16 pixel art sprite, solid pixels");
+    await expect(result).toContainText("6칸 11줄 · 외톨이 픽셀 → 지웁니다");
+    expect(sent.rows).toHaveLength(16);
+    expect(sent.image?.startsWith("iVBORw0KGgo")).toBe(true); // 실제 브라우저는 키운 PNG를 같이 보낸다
+  });
+
   test("게임 크기를 적으면 다를 때 불합격으로 알려 준다", async ({ page }) => {
     await page.getByRole("button", { name: "4배 흐림" }).click();
     await page.getByLabel("게임 크기").fill("32x32");
