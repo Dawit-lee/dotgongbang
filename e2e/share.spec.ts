@@ -9,7 +9,7 @@ test.describe("공유 링크", () => {
 
     await page.goto("/#fix");
     await page.waitForLoadState("networkidle");
-    await page.getByRole("button", { name: /예시 AI 이미지로 해 보기/ }).click();
+    await page.getByRole("button", { name: "4배 흐림" }).click();
     await page.getByRole("button", { name: "공유 링크 만들기" }).click();
 
     const link = page.getByRole("link", { name: "공유 링크" });
@@ -17,7 +17,7 @@ test.describe("공유 링크", () => {
     await page.goto((await link.textContent())!);
 
     const shared = page.getByRole("region", { name: "공유된 그림" });
-    await expect(shared).toContainText("예시_AI_주인공 · 16×16");
+    await expect(shared).toContainText("예시_4배흐림 · 16×16");
     await expect(shared.getByRole("img", { name: "공유된 그림" })).toBeVisible();
     await expect(shared.getByRole("img", { name: "동굴 러너 게임 화면" })).toBeVisible();
     expect(errors).toEqual([]);

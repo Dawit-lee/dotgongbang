@@ -6,6 +6,7 @@ import { checkArt } from "@/pixel/checkArt.ts";
 import { diagnose, fixImage, type Rgba } from "@/pixel/fix.ts";
 import { toRGBA, type Sprite } from "@/pixel/grid.ts";
 import { DEFAULT_PALETTE, parsePalette, type Palette } from "@/pixel/palette.ts";
+import { CompareView } from "./CompareView";
 import { GamePlayer } from "./GamePlayer";
 import { ShareButton } from "./ShareButton";
 import { SpriteCanvas } from "./SpriteCanvas";
@@ -13,8 +14,12 @@ import { SpriteCanvas } from "./SpriteCanvas";
 // 올리는 파일 한도 (브라우저에서 바로 계산하므로 너무 크면 멈춘다)
 const MAX_BYTES = 10 * 1024 * 1024;
 const MAX_SIDE = 1536;
-// 합격 예시 주인공을 AI 이미지처럼 망가뜨린 것: 4배 확대 + 가우스 흐림 + 2px 밀기
-const SAMPLE = "/samples/ai-hero-x4-blur.png";
+// 합격 예시 그림을 AI 이미지처럼 망가뜨린 것 (scripts/make-samples.py)
+const SAMPLES = [
+  { file: "ai-hero-drift.png", label: "칸 흔들림 + 색 잡음" },
+  { file: "ai-scene-soft.png", label: "반투명 테두리 + 여러 그림" },
+  { file: "ai-hero-x4-blur.png", label: "4배 흐림" },
+];
 
 type Source = { name: string; url: string; rgba: Rgba };
 
@@ -116,16 +121,22 @@ export function FixStudio({ example }: { example: Game }) {
         </label>
       </div>
 
-      <button
-        type="button"
-        onClick={async () => {
-          const blob = await fetch(SAMPLE).then((r) => r.blob());
-          onImage(new File([blob], "예시_AI_주인공.png", { type: "image/png" }));
-        }}
-        className="self-start rounded-full border border-hairline px-4 py-1.5 text-sm text-steel hover:border-ink"
-      >
-        예시 AI 이미지로 해 보기 (4배 확대 + 흐림)
-      </button>
+      <div role="group" aria-label="예시 AI 이미지" className="flex flex-wrap items-center gap-2">
+        <span className="text-sm text-steel">예시 AI 이미지로 해 보기:</span>
+        {SAMPLES.map((x) => (
+          <button
+            key={x.file}
+            type="button"
+            onClick={async () => {
+              const blob = await fetch(`/samples/${x.file}`).then((r) => r.blob());
+              onImage(new File([blob], `예시_${x.label.replaceAll(" ", "")}.png`, { type: "image/png" }));
+            }}
+            className="rounded-full border border-hairline px-4 py-1.5 text-sm text-steel hover:border-ink"
+          >
+            {x.label}
+          </button>
+        ))}
+      </div>
 
       {error && <p role="alert" className="rounded-2xl bg-red-50 p-4 text-sm text-red-700">{error}</p>}
 
@@ -155,7 +166,14 @@ export function FixStudio({ example }: { example: Game }) {
               </h3>
               <div className="flex aspect-square items-center justify-center rounded-xl bg-surface p-3">
                 {result.sprite.width > 0 && (
-                  <SpriteCanvas sprite={result.sprite} palette={palette.colors} scale={Math.max(1, Math.floor(320 / Math.max(result.sprite.width, result.sprite.height)))} label="교정한 그림" />
+                  // 교정 전 이미지와 같은 크기로 보이게 칸을 꽉 채운다 (정수 배로 그린 뒤 CSS로 맞춤, 최근접)
+                  <SpriteCanvas
+                    sprite={result.sprite}
+                    palette={palette.colors}
+                    scale={Math.max(1, Math.ceil(640 / Math.max(result.sprite.width, result.sprite.height)))}
+                    label="교정한 그림"
+                    className="h-full w-full object-contain [image-rendering:pixelated]"
+                  />
                 )}
               </div>
               <ul className="text-sm text-charcoal">
@@ -180,6 +198,8 @@ export function FixStudio({ example }: { example: Game }) {
               )}
             </section>
           </div>
+
+          {result.sprite.width > 0 && <CompareView src={src.url} sprite={result.sprite} palette={palette.colors} />}
 
           <section aria-label="아트 검사 결과" className="rounded-2xl border border-hairline p-5">
             <h3 className="mb-2 font-semibold">아트 검사 ① {fails.length ? `불합격 ${fails.length}건` : result.issues.length ? `통과 (경고 ${result.issues.length}건)` : "통과"}</h3>
